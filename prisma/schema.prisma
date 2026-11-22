@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Parent {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email                 String    @unique
+  passwordHash          String    @map("password_hash")
+  fullName              String    @map("full_name")
+  subscriptionStatus    String    @default("trial") @map("subscription_status")
+  subscriptionExpiresAt DateTime? @map("subscription_expires_at") @db.Timestamptz(6)
+  createdAt             DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+  children              Child[]
+
+  @@map("parents")
+}
+
+model Child {
+  id                String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  parentId          String       @map("parent_id") @db.Uuid
+  name              String
+  avatarKey         String?      @map("avatar_key")
+  grade             Int?
+  age               Int?
+  totalStars        Int?         @default(0) @map("total_stars")
+  currentMultiplier Int?         @default(2) @map("current_multiplier")
+  createdAt         DateTime?    @default(now()) @map("created_at") @db.Timestamptz(6)
+  parent            Parent       @relation(fields: [parentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  mistakeLog        MistakeLog[]
+  progress          Progress[]
+  sessions          Session[]
+
+  @@index([parentId], map: "idx_children_parent")
+  @@map("children")
+}
+
+model Progress {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  childId         String    @map("child_id") @db.Uuid
+  multiplier      Int
+  status          String    @default("learning")
+  masteredResults Int[]     @default([]) @map("mastered_results")
+  mistakesCount   Int?      @default(0) @map("mistakes_count")
+  lastPracticedAt DateTime? @map("last_practiced_at") @db.Timestamptz(6)
+  completedAt     DateTime? @map("completed_at") @db.Timestamptz(6)
+  child           Child     @relation(fields: [childId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([childId, multiplier])
+  @@index([childId], map: "idx_progress_child")
+  @@map("progress")
+}
+
+model MistakeLog {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  childId       String    @map("child_id") @db.Uuid
+  multiplier    Int
+  exampleResult Int       @map("example_result")
+  timesWrong    Int?      @default(1) @map("times_wrong")
+  lastMistakeAt DateTime? @default(now()) @map("last_mistake_at") @db.Timestamptz(6)
+  child         Child     @relation(fields: [childId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([childId, multiplier], map: "idx_mistakes_child")
+  @@map("mistake_log")
+}
+
+model Session {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  childId        String    @map("child_id") @db.Uuid
+  startedAt      DateTime  @map("started_at") @db.Timestamptz(6)
+  endedAt        DateTime? @map("ended_at") @db.Timestamptz(6)
+  examplesSolved Int?      @default(0) @map("examples_solved")
+  correctAnswers Int?      @default(0) @map("correct_answers")
+  child          Child     @relation(fields: [childId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([childId], map: "idx_sessions_child")
+  @@map("sessions")
+}
