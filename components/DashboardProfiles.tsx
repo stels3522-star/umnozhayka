@@ -1,11 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { StarRating } from "@/components/game/StarRating";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
-import { CHILDREN } from "@/lib/children";
 import { useProgressStore } from "@/lib/store";
 import {
   cn,
@@ -13,19 +13,206 @@ import {
   formatLastActive,
   getChildStats,
 } from "@/lib/utils";
-import { accentStyles } from "@/lib/utils/accent";
+import { accentOrder, accentStyles } from "@/lib/utils/accent";
+import type { Accent } from "@/types";
+
+interface ApiChild {
+  id: string;
+  name: string;
+  age: number | null;
+  grade: number | null;
+  avatarKey: string | null;
+  totalStars: number | null;
+  currentMultiplier: number | null;
+  createdAt: string | null;
+}
+
+const AVATAR_ACCENTS: Record<string, Accent> = {
+  wizard: "primary",
+  knight: "success",
+  princess: "secondary",
+  robot: "error",
+};
+
+const AVATAR_TAGLINES: Record<string, string> = {
+  wizard: "Любит звёзды и загадки",
+  knight: "Собирает рекорды и наклейки",
+  princess: "Обожает красивые истории",
+  robot: "Разбирает всё по деталям",
+};
+
+function getAccent(avatarKey: string | null, index: number): Accent {
+  return (
+    (avatarKey ? AVATAR_ACCENTS[avatarKey] : undefined) ??
+    accentOrder[index % accentOrder.length]
+  );
+}
+
+function getTagline(avatarKey: string | null): string {
+  return (
+    (avatarKey ? AVATAR_TAGLINES[avatarKey] : undefined) ??
+    "Новый исследователь островов"
+  );
+}
+
+function formatAge(age: number | null): string {
+  if (age == null) return "Возраст не указан";
+
+  const mod10 = age % 10;
+  const mod100 = age % 100;
+
+  if (mod10 === 1 && mod100 !== 11) return `${age} год`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${age} года`;
+  }
+
+  return `${age} лет`;
+}
+
+function formatGrade(grade: number | null): string {
+  return grade == null ? "Класс не указан" : `${grade} класс`;
+}
 
 /** Карточки детей на экране выбора профиля. */
 export function DashboardProfiles() {
-  const children = useProgressStore((state) => state.children);
+  const [childProfiles, setChildProfiles] = useState<ApiChild[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const progressByChild = useProgressStore((state) => state.children);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadChildren() {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const response = await fetch("/api/children", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`);
+        }
+
+        const data: unknown = await response.json();
+
+        if (!Array.isArray(data)) {
+          throw new Error("Unexpected API response");
+        }
+
+        setChildProfiles(data as ApiChild[]);
+      } catch (err) {
+        if (controller.signal.aborted) return;
+
+        console.error("Error loading children:", err);
+        setError("Не удалось загрузить профили детей.");
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadChildren();
+
+    return () => controller.abort();
+  }, [reloadKey]);
+
+  if (loading) {
+    return (
+      <div
+        className="mt-8 grid gap-5 sm:grid-cols-2"
+        aria-busy="true"
+        aria-live="polite"
+      >
+        {[0, 1].map((index) => (
+          <Card key={index} className="border-border/70">
+            <div className="animate-pulse">
+              <div className="flex items-center gap-4">
+                <div className="h-16 w-16 shrink-0 rounded-2xl bg-surface-muted" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="h-6 w-32 rounded bg-surface-muted" />
+                  <div className="h-4 w-24 rounded bg-surface-muted" />
+                  <div className="h-4 w-40 rounded bg-surface-muted" />
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-3 gap-2">
+                {[0, 1, 2].map((item) => (
+                  <div
+                    key={item}
+                    className="h-16 rounded-control bg-surface-muted"
+                  />
+                ))}
+              </div>
+
+              <div className="mt-4 h-5 w-32 rounded bg-surface-muted" />
+              <div className="mt-5 h-12 rounded-control bg-surface-muted" />
+            </div>
+          </Card>
+        ))}
+        <span className="sr-only">Загрузка профилей…</span>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Card className="mt-8 border-dashed border-error/30 bg-error-soft/40 text-center">
+        <p className="font-heading text-xl font-bold text-ink">
+          Не удалось загрузить профили
+        </p>
+        <p className="mt-2 text-sm text-ink-muted">{error}</p>
+        <button
+          type="button"
+          onClick={() => setReloadKey((key) => key + 1)}
+          className={buttonVariants({
+            variant: "secondary",
+            className: "mt-5",
+          })}
+        >
+          Повторить
+        </button>
+      </Card>
+    );
+  }
+
+  if (childProfiles.length === 0) {
+    return (
+      <Card className="mt-8 border-dashed border-primary/30 bg-primary-soft/40 text-center">
+        <p className="font-heading text-xl font-bold text-ink">
+          Пока нет профилей детей
+        </p>
+        <p className="mt-2 text-sm text-ink-muted">
+          Создайте профиль ребёнка в родительском кабинете — и он появится
+          здесь.
+        </p>
+        <Link
+          href="/parent/settings"
+          className={buttonVariants({
+            variant: "secondary",
+            className: "mt-5",
+          })}
+        >
+          В родительский кабинет
+        </Link>
+      </Card>
+    );
+  }
 
   return (
     <div className="mt-8 grid gap-5 sm:grid-cols-2">
-      {CHILDREN.map((child) => {
+      {childProfiles.map((child, index) => {
         const progress =
-          children[child.id] ?? createEmptyChildProgress(child.id);
+          progressByChild[child.id] ?? createEmptyChildProgress(child.id);
         const stats = getChildStats(progress);
-        const palette = accentStyles[child.accent];
+        const totalStars = child.totalStars ?? stats.totalStars;
+        const accent = getAccent(child.avatarKey, index);
+        const palette = accentStyles[accent];
 
         return (
           <Link
@@ -53,10 +240,10 @@ export function DashboardProfiles() {
                     {child.name}
                   </p>
                   <p className="mt-1 text-sm font-semibold text-ink-muted">
-                    {child.grade} · {child.age} лет
+                    {formatGrade(child.grade)} · {formatAge(child.age)}
                   </p>
                   <p className="mt-1 text-sm text-ink-muted">
-                    {child.tagline}
+                    {getTagline(child.avatarKey)}
                   </p>
                 </div>
               </div>
@@ -67,7 +254,7 @@ export function DashboardProfiles() {
                     Звёзды
                   </p>
                   <p className="mt-0.5 font-heading text-lg font-extrabold text-ink">
-                    {stats.totalStars}
+                    {totalStars}
                   </p>
                 </div>
                 <div className="rounded-control bg-success-soft p-2.5">
@@ -90,7 +277,7 @@ export function DashboardProfiles() {
 
               <div className="mt-4 flex items-center justify-between gap-2">
                 <StarRating
-                  value={Math.min(3, Math.ceil(stats.totalStars / 10))}
+                  value={Math.min(3, Math.ceil(totalStars / 10))}
                   size="sm"
                 />
                 <span className="text-caption font-semibold text-ink-muted">
@@ -105,7 +292,7 @@ export function DashboardProfiles() {
                     size: "md",
                   })}
                 >
-                  {stats.answered > 0
+                  {totalStars > 0 || stats.answered > 0
                     ? "Продолжить приключение"
                     : "Начать приключение"}
                 </span>
