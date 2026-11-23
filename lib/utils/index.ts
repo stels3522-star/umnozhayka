@@ -23,3 +23,4 @@ export {
   getChildStats,
   getOverallStats,
 } from "./progress";
+export { isUuid } from "./uuid";
