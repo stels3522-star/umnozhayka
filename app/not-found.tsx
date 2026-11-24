@@ -21,7 +21,7 @@ export default function NotFound() {
         </h1>
         <p className="mt-3 text-ink-muted">
           Такого острова нет. Вернитесь на карту и выберите
-          множитель от ×1 до ×10.
+          множитель от ×2 до ×9.
         </p>
 
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
