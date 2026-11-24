@@ -22,6 +22,12 @@ export function getIslandName(multiplier: number): string {
   return ISLAND_NAMES[multiplier] ?? "";
 }
 
+/** Название острова с заглавной буквы: «Двоек», «Троек» и т. д. */
+export function getIslandTitle(multiplier: number): string {
+  const name = getIslandName(multiplier);
+  return name ? name.charAt(0).toUpperCase() + name.slice(1) : "";
+}
+
 export function isIslandMultiplier(
   value: number,
 ): value is IslandMultiplier {
