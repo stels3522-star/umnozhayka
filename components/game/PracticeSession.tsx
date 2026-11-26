@@ -3,13 +3,17 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { AlyonaCharacter } from "@/components/characters/AlyonaCharacter";
 import { BossCharacter } from "@/components/characters/BossCharacter";
+import { AlyonaTip } from "@/components/game/AlyonaTip";
 import { AnswerInput } from "@/components/game/AnswerInput";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import { getIslandTitle } from "@/lib/islands";
+import {
+  getMnemonic,
+  getMnemonicExample,
+} from "@/lib/mnemonics";
 import { isUuid } from "@/lib/utils";
 import type { AnswerStatus } from "@/types";
 
@@ -63,32 +67,6 @@ function isPracticeResponse(value: unknown): value is PracticeResponse {
     typeof response.totalMastered === "number" &&
     typeof response.totalNeeded === "number"
   );
-}
-
-function getHint(example: PracticeExample): string {
-  const { multiplier, multiplicand, result } = example;
-
-  if (multiplier === 9) {
-    const digitSum = String(result)
-      .split("")
-      .reduce((sum, digit) => sum + Number(digit), 0);
-
-    return `Умножение на 9 — хитрое число! Сумма цифр результата всегда равна 9. Проверь: ${String(result).split("").join(" + ")} = ${digitSum}.`;
-  }
-
-  if (multiplier === 5) {
-    return `Умножение на 5 — всегда заканчивается на 0 или 5. Если ${multiplicand} чётное — ответ оканчивается на 0, если нечётное — на 5.`;
-  }
-
-  if (multiplier === 2) {
-    return `Умножение на 2 — это просто удвоение: ${multiplicand} + ${multiplicand} = ${result}.`;
-  }
-
-  if (multiplicand === multiplier) {
-    return `Это квадрат числа: ${multiplier} × ${multiplier} = ${result}. Запомни как особенный пример!`;
-  }
-
-  return `Попробуй представить: ${multiplier} групп по ${multiplicand}. Или ${multiplicand} групп по ${multiplier}. Результат одинаковый!`;
 }
 
 /** Тренировка острова: случайные примеры, мягкая обратная связь и подсказки. */
@@ -187,6 +165,8 @@ export function PracticeSession({
       ? Math.round((answered / examples.length) * 100)
       : 0;
   const islandTitle = getIslandTitle(multiplier);
+  const mnemonic = getMnemonic(multiplier);
+  const showAlyonaHint = wrongAttempts > 0 || showHint;
 
   useEffect(() => {
     if (feedback === "correct") {
@@ -587,27 +567,37 @@ export function PracticeSession({
           ) : null}
         </Card>
 
-        {showHint ? (
-          <Card
-            padding="md"
-            className="mt-5 border-secondary/50 bg-secondary-soft/60"
+        {showAlyonaHint ? (
+          <AlyonaTip
+            title="Подсказка от Алёны"
+            emotion="encouraging"
+            className="mt-5"
+            live
           >
-            <div className="flex items-start gap-4">
-              <AlyonaCharacter
-                emotion="thinking"
-                size="sm"
-                className="hidden shrink-0 sm:block"
-              />
-              <div>
-                <h2 className="font-heading text-lg font-bold text-ink">
-                  Подсказка от Алёны
-                </h2>
-                <p className="mt-2 text-sm text-ink-muted">
-                  {getHint(currentExample)}
+            <p className="font-extrabold text-ink">
+              {mnemonic?.rule ??
+                "Попробуй разбить пример на простые шаги."}
+            </p>
+            {showHint ? (
+              <>
+                <p className="mt-1">
+                  {getMnemonicExample(
+                    multiplier,
+                    currentExample.multiplicand,
+                  )}
                 </p>
-              </div>
-            </div>
-          </Card>
+                <p className="mt-2 font-semibold text-ink">
+                  Не спеши. Прочитай пример ещё раз — у тебя
+                  обязательно получится!
+                </p>
+              </>
+            ) : (
+              <p className="mt-1">
+                Не спеши. Прочитай пример ещё раз и попробуй снова
+                — у тебя получится!
+              </p>
+            )}
+          </AlyonaTip>
         ) : null}
 
         <p className="mt-6 text-center text-sm text-ink-muted">

@@ -535,7 +535,7 @@ export function BossBattle({
     feedback === "correct"
       ? "excited"
       : feedback === "wrong"
-        ? "sad"
+        ? "encouraging"
         : "happy";
   const answerStatus: AnswerStatus =
     feedback === "correct"

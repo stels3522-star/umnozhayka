@@ -17,6 +17,7 @@ const EMOTION_LABELS: Record<Emotion, string> = {
   thinking: "Алёна задумалась",
   excited: "Алёна радуется",
   sad: "Алёна немного расстроена",
+  encouraging: "Алёна подбадривает",
   celebrating: "Алёна празднует победу",
 };
 
@@ -41,6 +42,7 @@ export function AlyonaCharacter({
     emotion === "excited" || emotion === "celebrating";
   const isThinking = emotion === "thinking";
   const isSad = emotion === "sad";
+  const isEncouraging = emotion === "encouraging";
   const isClosedEyes = emotion === "celebrating";
 
   return (
@@ -263,6 +265,23 @@ export function AlyonaCharacter({
                 fill="none"
               />
             </>
+          ) : isEncouraging ? (
+            <>
+              <path
+                d="M124 127q10-8 20-2"
+                stroke={c.hair}
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d="M176 125q10-6 20 2"
+                stroke={c.hair}
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </>
           ) : (
             <>
               <path
@@ -294,6 +313,11 @@ export function AlyonaCharacter({
             />
           ) : isThinking ? (
             <circle cx="164" cy="184" r="4" fill={c.mouth} />
+          ) : isEncouraging ? (
+            <path
+              d="M145 180q15 18 30 0-15 7-30 0Z"
+              fill={c.mouth}
+            />
           ) : isCelebrating ? (
             <>
               <path
@@ -341,6 +365,24 @@ export function AlyonaCharacter({
             <circle cx="72" cy="212" r="5" fill={c.dressLight} />
             <circle cx="248" cy="222" r="4" fill={c.star} />
           </motion.g>
+        ) : null}
+
+        {/* Сердечко поддержки */}
+        {isEncouraging ? (
+          <motion.path
+            d="M64 116c-6-8-18-4-18 6 0 8 10 14 18 20 8-6 18-12 18-20 0-10-12-14-18-6Z"
+            fill={c.blush}
+            animate={
+              reduceMotion
+                ? undefined
+                : { opacity: [0.45, 1, 0.45], y: [0, -4, 0] }
+            }
+            transition={
+              reduceMotion
+                ? undefined
+                : { duration: 2.2, repeat: Infinity, ease: "easeInOut" }
+            }
+          />
         ) : null}
       </svg>
     </motion.div>

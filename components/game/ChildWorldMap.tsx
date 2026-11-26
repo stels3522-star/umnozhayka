@@ -8,6 +8,7 @@ import { StarRating } from "@/components/game/StarRating";
 import { IslandMap } from "@/components/IslandMap";
 import { Card } from "@/components/ui/Card";
 import { ISLAND_MULTIPLIERS } from "@/lib/islands";
+import { getMnemonic } from "@/lib/mnemonics";
 import { useProgressStore } from "@/lib/store";
 
 interface ChildWorldMapProps {
@@ -38,6 +39,7 @@ export function ChildWorldMap({
       : totalStars > 0
         ? "excited"
         : "happy";
+  const currentMnemonic = getMnemonic(currentMultiplier);
 
   return (
     <main className="page-shell py-8 sm:py-12">
@@ -87,6 +89,17 @@ export function ChildWorldMap({
               драконом Нехочухой. За каждый остров можно собрать
               три звезды.
             </p>
+
+            {currentMnemonic ? (
+              <div className="mt-4 max-w-xl rounded-control border border-primary/20 bg-surface/70 p-3">
+                <p className="text-caption font-bold uppercase tracking-[0.12em] text-primary-active">
+                  Лайфхак Алёны
+                </p>
+                <p className="mt-1 text-sm font-semibold text-ink">
+                  {currentMnemonic.mapHint}
+                </p>
+              </div>
+            ) : null}
 
             <dl className="mt-6 grid max-w-xl grid-cols-3 gap-3">
               <div className="rounded-control bg-secondary-soft p-3 text-center">

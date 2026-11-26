@@ -8,6 +8,7 @@ export type Emotion =
   | "thinking"
   | "excited"
   | "sad"
+  | "encouraging"
   | "celebrating";
 
 /** Акцентный цвет профиля ребёнка. */

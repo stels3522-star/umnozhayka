@@ -13,6 +13,10 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import { getChildById } from "@/lib/children";
+import {
+  getMnemonic,
+  getMnemonicExample,
+} from "@/lib/mnemonics";
 import { useProgressStore } from "@/lib/store";
 import {
   QUESTIONS_PER_LESSON,
@@ -63,6 +67,7 @@ export function LearnSession({
 
   const total = questions.length;
   const current = questions[index];
+  const mnemonic = getMnemonic(multiplier);
   const stars = calculateStars(firstTryCorrect, total);
   const answered = index + (status === "correct" ? 1 : 0);
 
@@ -205,7 +210,7 @@ export function LearnSession({
     status === "correct"
       ? "excited"
       : status === "wrong"
-        ? "sad"
+        ? "encouraging"
         : "thinking";
 
   return (
@@ -248,15 +253,19 @@ export function LearnSession({
           <AlyonaCharacter emotion={emotion} size="sm" />
           <div className="mt-2 text-center">
             <p className="font-heading text-lg font-bold text-ink">
-              Подсказка Алёны
+              Лайфхак Алёны
             </p>
-            <p className="mt-2 text-sm text-ink-muted">
-              Умножение — это сложение одинаковых чисел. Например,{" "}
-              <span className="font-extrabold text-ink">
-                {multiplier} × 3 = {multiplier} + {multiplier} +{" "}
-                {multiplier}
-              </span>
-              .
+            <p className="mt-2 text-sm font-extrabold text-ink">
+              {mnemonic?.rule ??
+                "Умножение — это сложение одинаковых чисел."}
+            </p>
+            <p className="mt-2 rounded-control bg-surface/80 px-3 py-2 text-sm font-semibold text-ink">
+              {current
+                ? getMnemonicExample(
+                    multiplier,
+                    current.multiplicand,
+                  )
+                : null}
             </p>
           </div>
 

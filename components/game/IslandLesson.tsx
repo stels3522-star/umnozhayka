@@ -4,11 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { AlyonaCharacter } from "@/components/characters/AlyonaCharacter";
+import { AlyonaTip } from "@/components/game/AlyonaTip";
 import { MultiplicationVisual } from "@/components/MultiplicationVisual";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { getIslandTitle } from "@/lib/islands";
+import {
+  getMnemonic,
+  getMnemonicExample,
+} from "@/lib/mnemonics";
 import { isUuid } from "@/lib/utils";
 
 const TOTAL_EXAMPLES = 10;
@@ -21,28 +25,6 @@ interface IslandLessonProps {
 interface ProgressRow {
   multiplier: number;
   masteredResults: number[];
-}
-
-function getTip(multiplier: number, multiplicand: number): string {
-  const result = multiplier * multiplicand;
-
-  switch (multiplier) {
-    case 2:
-      return `Умножение на 2 — это сложение числа с самим собой: ${multiplicand} + ${multiplicand} = ${result}.`;
-    case 3:
-      return `Умножение на 3 — это три одинаковые группы: ${multiplicand} + ${multiplicand} + ${multiplicand} = ${result}.`;
-    case 5:
-      return "Умножение на 5 всегда заканчивается на 0 или 5.";
-    case 9: {
-      const digitSum = String(result)
-        .split("")
-        .reduce((sum, digit) => sum + Number(digit), 0);
-
-      return `Умножение на 9: сумма цифр результата равна 9. Проверь: ${result} → ${digitSum}.`;
-    }
-    default:
-      return `Запомни: ${multiplier} × ${multiplicand} = ${result}.`;
-  }
 }
 
 /** Экран изучения острова: наглядные примеры и сохранение прогресса. */
@@ -128,6 +110,11 @@ export function IslandLesson({
     (masteredCount / TOTAL_EXAMPLES) * 100,
   );
   const islandTitle = getIslandTitle(multiplier);
+  const mnemonic = getMnemonic(multiplier);
+  const mnemonicExample = getMnemonicExample(
+    multiplier,
+    multiplicand,
+  );
 
   async function handleNext() {
     if (saving) return;
@@ -309,26 +296,19 @@ export function IslandLesson({
           </p>
         </div>
 
-        <Card
-          padding="md"
-          className="mt-8 border-secondary/40 bg-secondary-soft/60"
-        >
-          <div className="flex items-start gap-4">
-            <AlyonaCharacter
-              emotion="thinking"
-              size="sm"
-              className="hidden shrink-0 sm:block"
-            />
-            <div>
-              <h2 className="font-heading text-lg font-bold text-ink">
-                Совет от Алёны
-              </h2>
-              <p className="mt-2 text-sm text-ink-muted">
-                {getTip(multiplier, multiplicand)}
-              </p>
-            </div>
-          </div>
-        </Card>
+        {mnemonic ? (
+          <AlyonaTip
+            title={`Лайфхак: ${mnemonic.title}`}
+            emotion="thinking"
+            className="mt-8"
+          >
+            <p className="font-extrabold text-ink">{mnemonic.rule}</p>
+            <p className="mt-1">{mnemonic.explanation}</p>
+            <p className="mt-2 rounded-control bg-surface/80 px-3 py-2 font-semibold text-ink">
+              {mnemonicExample}
+            </p>
+          </AlyonaTip>
+        ) : null}
       </div>
     </main>
   );
