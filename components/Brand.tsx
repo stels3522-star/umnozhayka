@@ -24,12 +24,11 @@ export function Brand({
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className="grid h-10 w-10 place-items-center rounded-xl bg-primary font-heading text-2xl font-extrabold leading-none text-white shadow-button sm:h-12 sm:w-12 sm:rounded-2xl sm:text-3xl"
-      >
-        ×
-      </span>
+      <img
+        src="/icon-192.png"
+        alt="Умножай-ка"
+        className="w-10 h-10 object-contain"
+      />
       <span className="sr-only min-[360px]:not-sr-only">
         <span className="block font-heading text-base font-bold leading-tight text-ink sm:text-lg">
           Умножай-ка
