@@ -599,7 +599,7 @@ export function BossBattle({
                   Здоровье дракона
                 </p>
                 <p className="mt-1 font-heading text-2xl font-extrabold">
-                  🐉 {bossHp}%
+                  {bossHp}%
                 </p>
               </div>
             </div>

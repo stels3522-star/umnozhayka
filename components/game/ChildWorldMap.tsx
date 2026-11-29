@@ -72,7 +72,7 @@ export function ChildWorldMap({
             />
             <AlyonaCharacter
               emotion={emotion}
-              size="sm"
+              size="lg"
               className="relative"
             />
           </div>

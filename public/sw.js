@@ -1,9 +1,7 @@
-const CACHE_NAME = "umnozhayka-v2";
+const CACHE_NAME = "umnozhayka-v3";
 const STATIC_ASSETS = [
   "/",
   "/manifest.json",
-  "/icon-192.svg",
-  "/icon-512.svg",
   "/icon-192.png",
   "/icon-512.png",
 ];

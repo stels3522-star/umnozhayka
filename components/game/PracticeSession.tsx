@@ -410,7 +410,7 @@ export function PracticeSession({
                   size: "lg",
                 })}
               >
-                Вызвать босса 🐉
+                Вызвать босса
               </Link>
               <Link
                 href={`/child/${childId}`}
