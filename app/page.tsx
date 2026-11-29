@@ -56,13 +56,17 @@ export default function HomePage() {
             className={buttonVariants({
               variant: "secondary",
               size: "sm",
+              className: "px-3 sm:px-5",
             })}
           >
             Войти
           </Link>
           <Link
             href="/register"
-            className={buttonVariants({ size: "sm" })}
+            className={buttonVariants({
+              size: "sm",
+              className: "px-3 sm:px-5",
+            })}
           >
             Начать
           </Link>
@@ -315,7 +319,7 @@ export default function HomePage() {
             <h2 className="text-h1 text-white">
               Первый остров уже ждёт
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-lg text-white/80">
+            <p className="mx-auto mt-3 max-w-xl text-lg text-white">
               Создайте семейный аккаунт — и отправьте ребёнка в
               первое приключение за пару минут.
             </p>

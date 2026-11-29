@@ -16,7 +16,7 @@ export default function AuthLayout({
   children: ReactNode;
 }) {
   return (
-    <main className="page-shell grid min-h-screen items-center gap-10 py-10 lg:grid-cols-2 lg:gap-16">
+    <main className="page-shell grid min-h-screen grid-cols-1 items-center gap-10 py-10 lg:grid-cols-2 lg:gap-16">
       <section className="hidden lg:block">
         <Brand />
         <h1 className="mt-10 max-w-xl text-h1">

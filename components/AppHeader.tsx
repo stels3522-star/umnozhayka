@@ -26,12 +26,12 @@ export function AppHeader({
 }: AppHeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-border/60 bg-background/85 backdrop-blur">
-      <div className="page-shell flex min-h-[72px] items-center justify-between gap-3 py-3">
+      <div className="page-shell flex min-h-[72px] items-center justify-between gap-2 py-3">
         <Brand href={homeHref} />
 
         <nav
           aria-label="Основная навигация"
-          className="flex items-center gap-1 sm:gap-2"
+          className="flex items-center gap-0.5 sm:gap-2"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = active === item.key;
@@ -42,7 +42,7 @@ export function AppHeader({
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-touch items-center rounded-pill px-3 text-sm font-extrabold sm:px-4",
+                  "inline-flex min-h-touch items-center rounded-pill px-2 text-sm font-extrabold sm:px-4",
                   "transition-colors duration-base ease-out-soft",
                   "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30",
                   isActive
