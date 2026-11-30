@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import { LearnSession } from "@/components/game/LearnSession";
 import { getChildById } from "@/lib/children";
+import { requireIslandAccess } from "@/lib/subscription-access";
 import { isValidMultiplier } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
 
 interface LearnPageProps {
   params: Promise<{ id: string; multiplier: string }>;
@@ -31,6 +34,8 @@ export default async function LearnPage({
   if (!isValidMultiplier(numericMultiplier)) {
     notFound();
   }
+
+  await requireIslandAccess(id, numericMultiplier);
 
   const child = getChildById(id);
 

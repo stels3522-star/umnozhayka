@@ -41,3 +41,22 @@ export function isSubscriptionActive(
     Number.isFinite(expiresAt.getTime()) && expiresAt.getTime() > Date.now()
   );
 }
+
+/** Бесплатный остров, доступный даже без действующей подписки. */
+export const FREE_ISLAND_MULTIPLIER = 2;
+
+/**
+ * Открыт ли остров при данной подписке.
+ *
+ * `null` — демо-профиль без родителя: ограничений нет.
+ * Иначе без действующей trial/active подписки открыт только ×2.
+ */
+export function isIslandUnlocked(
+  multiplier: number,
+  subscription: SubscriptionInfo | null,
+): boolean {
+  if (multiplier === FREE_ISLAND_MULTIPLIER) return true;
+  if (subscription === null) return true;
+
+  return isSubscriptionActive(subscription);
+}

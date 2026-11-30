@@ -8,12 +8,13 @@ import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import { ISLAND_MULTIPLIERS, getIslandName } from "@/lib/islands";
 import {
+  isIslandUnlocked,
   isSubscriptionActive,
   type SubscriptionInfo,
 } from "@/lib/subscription";
 import { cn } from "@/lib/utils";
 
-type IslandStatus = "locked" | "current" | "completed";
+type IslandStatus = "locked" | "current" | "completed" | "available";
 
 interface IslandProgress {
   id: string;
@@ -30,6 +31,7 @@ interface IslandMapProps {
 }
 
 const STATUS_LABELS: Record<IslandStatus, string> = {
+  available: "Доступен",
   completed: "Пройден",
   current: "Изучаем",
   locked: "Закрыт",
@@ -115,6 +117,19 @@ function StarIcon({ className }: { className?: string }) {
   );
 }
 
+function PlayIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M8 5.5v13l11-6.5-11-6.5Z" />
+    </svg>
+  );
+}
+
 function IslandTile({
   multiplier,
   status,
@@ -124,6 +139,7 @@ function IslandTile({
 }) {
   const isCurrent = status === "current";
   const isCompleted = status === "completed";
+  const isAvailable = status === "available";
   const isLocked = status === "locked";
 
   return (
@@ -134,6 +150,7 @@ function IslandTile({
         "h-full overflow-hidden",
         isCurrent && "border-secondary ring-4 ring-secondary/40",
         isCompleted && "border-success/40 bg-success-soft/30",
+        isAvailable && "border-primary/30 bg-primary-soft/20",
         isLocked && "border-border/60 bg-surface-muted/70 opacity-70",
       )}
     >
@@ -142,6 +159,7 @@ function IslandTile({
           "flex items-center justify-between gap-3 border-b p-4",
           isCurrent && "border-secondary/40 bg-secondary-soft",
           isCompleted && "border-success/30 bg-success-soft",
+          isAvailable && "border-primary/20 bg-primary-soft/40",
           isLocked && "border-border/60 bg-surface-muted",
         )}
       >
@@ -154,6 +172,7 @@ function IslandTile({
             "grid h-12 w-12 shrink-0 place-items-center rounded-full",
             isCurrent && "animate-pulse-soft bg-secondary text-ink",
             isCompleted && "bg-success text-white",
+            isAvailable && "bg-primary-soft text-primary-active",
             isLocked && "bg-border/80 text-ink-muted",
           )}
         >
@@ -161,6 +180,8 @@ function IslandTile({
             <CheckIcon className="h-6 w-6" />
           ) : isCurrent ? (
             <StarIcon className="h-6 w-6" />
+          ) : isAvailable ? (
+            <PlayIcon className="h-6 w-6" />
           ) : (
             <LockIcon className="h-5 w-5" />
           )}
@@ -176,6 +197,7 @@ function IslandTile({
             "mt-1 text-sm font-extrabold",
             isCompleted && "text-success-text",
             isCurrent && "text-primary-active",
+            isAvailable && "text-primary-active",
             isLocked && "text-ink-muted",
           )}
         >
@@ -206,6 +228,10 @@ export function IslandMap({
   // карта открыта только при действующей trial/active подписке.
   const subscriptionExpired =
     subscription !== null && !isSubscriptionActive(subscription);
+  const subscriptionActive = subscription !== null && !subscriptionExpired;
+  const paywallHref = subscription
+    ? `/parent/settings?parentId=${subscription.parentId}#plans`
+    : "/parent/settings#plans";
 
   useEffect(() => {
     const controller = new AbortController();
@@ -282,25 +308,21 @@ export function IslandMap({
         >
           <div>
             <p className="font-heading text-lg font-bold text-ink">
-              Подписка истекла — оформить за 990 ₽
+              Подписка истекла
             </p>
             <p className="mt-1 text-sm text-ink-muted">
-              Сейчас открыт только остров ×2. После оплаты откроются все
-              острова.
+              Оформите годовую подписку за 990 ₽, чтобы открыть все
+              острова. Сейчас доступен только остров ×2.
             </p>
           </div>
           <Link
-            href={
-              subscription
-                ? `/parent/settings?parentId=${subscription.parentId}#plans`
-                : "/parent/settings#plans"
-            }
+            href={paywallHref}
             className={buttonVariants({
               size: "sm",
               className: "shrink-0",
             })}
           >
-            Оформить за 990 ₽
+            Оформить
           </Link>
         </div>
       ) : null}
@@ -356,14 +378,25 @@ export function IslandMap({
               );
               // Без подписки оставляем только остров ×2: он всегда
               // доступен как бесплатное знакомство с игрой.
-              const lockedBySubscription =
-                subscriptionExpired && multiplier !== 2;
-              const status: IslandStatus = lockedBySubscription
-                ? "locked"
-                : subscriptionExpired &&
-                    progressStatus === "locked"
-                  ? "current"
-                  : progressStatus;
+              const lockedBySubscription = !isIslandUnlocked(
+                multiplier,
+                subscription,
+              );
+              let status: IslandStatus = progressStatus;
+
+              if (lockedBySubscription) {
+                status = "locked";
+              } else if (progressStatus === "locked") {
+                if (subscriptionActive) {
+                  // Действующая подписка открывает все острова, даже если
+                  // ребёнок ещё не дошёл до них по программе.
+                  status = "available";
+                } else if (subscriptionExpired) {
+                  // Без подписки ×2 остаётся бесплатным островом.
+                  status = "current";
+                }
+              }
+
               const isLocked = status === "locked";
 
               return (
@@ -372,14 +405,22 @@ export function IslandMap({
                   className="animate-pop-in motion-reduce:animate-none"
                   style={{ animationDelay: `${index * 40}ms` }}
                 >
-                  {isLocked ? (
+                  {lockedBySubscription ? (
+                    <Link
+                      href={paywallHref}
+                      title="Оформите подписку, чтобы открыть остров"
+                      aria-label={`Остров ${getIslandName(multiplier)}, ×${multiplier}: закрыт. Оформить подписку`}
+                      className="block h-full rounded-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
+                    >
+                      <IslandTile
+                        multiplier={multiplier}
+                        status={status}
+                      />
+                    </Link>
+                  ) : isLocked ? (
                     <div
                       aria-disabled="true"
-                      title={
-                        lockedBySubscription
-                          ? "Оформите подписку, чтобы открыть остров"
-                          : "Сначала пройди предыдущий остров"
-                      }
+                      title="Сначала пройди предыдущий остров"
                       className="h-full cursor-not-allowed"
                     >
                       <IslandTile

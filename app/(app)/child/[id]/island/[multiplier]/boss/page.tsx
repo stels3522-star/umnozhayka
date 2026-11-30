@@ -7,6 +7,9 @@ import {
   getIslandTitle,
   isIslandMultiplier,
 } from "@/lib/islands";
+import { requireIslandAccess } from "@/lib/subscription-access";
+
+export const dynamic = "force-dynamic";
 
 interface BossPageProps {
   params: Promise<{ id: string; multiplier: string }>;
@@ -35,6 +38,8 @@ export default async function BossPage({ params }: BossPageProps) {
   if (!isIslandMultiplier(numericMultiplier)) {
     notFound();
   }
+
+  await requireIslandAccess(id, numericMultiplier);
 
   return (
     <>

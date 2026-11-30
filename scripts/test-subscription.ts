@@ -1,0 +1,274 @@
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@prisma/client";
+
+import {
+  isIslandUnlocked,
+  type SubscriptionInfo,
+} from "../lib/subscription.ts";
+
+/**
+ * Интеграционный тест подписки.
+ *
+ * Меняет статус родителя test@demo.ru в БД и проверяет реальный доступ
+ * к страницам островов ×2–×9 на запущенном сервере.
+ *
+ * Запуск:
+ *   node --env-file=.env.local scripts/test-subscription.ts
+ */
+
+const ISLANDS = [2, 3, 4, 5, 6, 7, 8, 9] as const;
+const PARENT_EMAIL = "test@demo.ru";
+const BASE_URL = process.env.TEST_BASE_URL ?? "http://127.0.0.1:3000";
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+interface Scenario {
+  key: "A" | "B" | "C";
+  status: string;
+  expiresAt: Date;
+  expected: readonly number[];
+}
+
+interface IslandCheck {
+  multiplier: number;
+  open: boolean;
+  status: number;
+  location: string | null;
+}
+
+const now = Date.now();
+
+const SCENARIOS: readonly Scenario[] = [
+  {
+    key: "A",
+    status: "expired",
+    expiresAt: new Date("2026-01-01T00:00:00.000Z"),
+    expected: [2],
+  },
+  {
+    key: "B",
+    status: "trial",
+    expiresAt: new Date(now + 7 * DAY_MS),
+    expected: [...ISLANDS],
+  },
+  {
+    key: "C",
+    status: "active",
+    expiresAt: new Date(now + 365 * DAY_MS),
+    expected: [...ISLANDS],
+  },
+];
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
+
+function sameIslands(
+  left: readonly number[],
+  right: readonly number[],
+): boolean {
+  return (
+    left.length === right.length &&
+    [...left].sort((a, b) => a - b).every((value, index) => {
+      return value === [...right].sort((a, b) => a - b)[index];
+    })
+  );
+}
+
+function formatIslands(islands: readonly number[]): string {
+  if (islands.length === 0) return "нет";
+  if (sameIslands(islands, ISLANDS)) return "×2–×9";
+  if (sameIslands(islands, [2])) return "только ×2";
+
+  return islands.map((multiplier) => `×${multiplier}`).join(", ");
+}
+
+function formatDate(value: Date | null): string {
+  if (!value) return "—";
+
+  return value.toISOString().slice(0, 10);
+}
+
+async function setScenario(
+  parentId: string,
+  scenario: Scenario,
+): Promise<SubscriptionInfo> {
+  await prisma.parent.update({
+    where: { id: parentId },
+    data: {
+      subscriptionStatus: scenario.status,
+      subscriptionExpiresAt: scenario.expiresAt,
+    },
+  });
+
+  const parent = await prisma.parent.findUniqueOrThrow({
+    where: { id: parentId },
+    select: {
+      subscriptionStatus: true,
+      subscriptionExpiresAt: true,
+    },
+  });
+
+  return {
+    parentId,
+    status: parent.subscriptionStatus,
+    expiresAt: parent.subscriptionExpiresAt?.toISOString() ?? null,
+  };
+}
+
+async function checkIsland(
+  childId: string,
+  multiplier: number,
+): Promise<IslandCheck> {
+  let response: Response;
+
+  try {
+    response = await fetch(
+      `${BASE_URL}/child/${childId}/island/${multiplier}`,
+      { redirect: "manual", cache: "no-store" },
+    );
+  } catch (error) {
+    throw new Error(
+      `Не удалось обратиться к ${BASE_URL}. Запущен ли сервер? ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    );
+  }
+
+  return {
+    multiplier,
+    open: response.status === 200,
+    status: response.status,
+    location: response.headers.get("location"),
+  };
+}
+
+function isRedirectToPaywall(check: IslandCheck): boolean {
+  if (check.status !== 303 && check.status !== 307 && check.status !== 308) {
+    return false;
+  }
+
+  return (check.location ?? "").includes("/parent/settings");
+}
+
+async function main(): Promise<void> {
+  const parent = await prisma.parent.findUnique({
+    where: { email: PARENT_EMAIL },
+    select: {
+      id: true,
+      children: {
+        select: { id: true, name: true },
+        orderBy: { createdAt: "asc" },
+      },
+    },
+  });
+
+  if (!parent) {
+    throw new Error(`Родитель ${PARENT_EMAIL} не найден в БД.`);
+  }
+
+  const child =
+    parent.children.find((item) => item.name === "Тимур") ??
+    parent.children[0];
+
+  if (!child) {
+    throw new Error(`У родителя ${PARENT_EMAIL} нет детей.`);
+  }
+
+  console.log(`Родитель: ${PARENT_EMAIL} (${parent.id})`);
+  console.log(`Ребёнок:  ${child.name} (${child.id})`);
+  console.log(`Сервер:   ${BASE_URL}`);
+  console.log("");
+
+  const results: Array<{
+    scenario: Scenario;
+    actual: readonly number[];
+    passed: boolean;
+    details: readonly IslandCheck[];
+  }> = [];
+
+  try {
+    for (const scenario of SCENARIOS) {
+      const subscription = await setScenario(parent.id, scenario);
+      const ruleOpen = ISLANDS.filter((multiplier) =>
+        isIslandUnlocked(multiplier, subscription),
+      );
+
+      const details: IslandCheck[] = [];
+
+      for (const multiplier of ISLANDS) {
+        details.push(await checkIsland(child.id, multiplier));
+      }
+
+      const actual = details
+        .filter((check) => check.open)
+        .map((check) => check.multiplier);
+
+      const lockedRedirectsOk = details
+        .filter((check) => !check.open)
+        .every(isRedirectToPaywall);
+
+      const passed =
+        sameIslands(ruleOpen, scenario.expected) &&
+        sameIslands(actual, scenario.expected) &&
+        lockedRedirectsOk;
+
+      results.push({ scenario, actual, passed, details });
+
+      const row = [
+        `СЦЕНАРИЙ ${scenario.key} (${scenario.status})`,
+        scenario.status,
+        formatDate(subscription.expiresAt ? new Date(subscription.expiresAt) : null),
+        formatIslands(scenario.expected),
+        formatIslands(actual),
+        passed ? "✅" : "❌",
+      ];
+
+      console.log(row.join(" | "));
+
+      if (!passed) {
+        for (const check of details) {
+          console.log(
+            `    ×${check.multiplier}: HTTP ${check.status}` +
+              (check.location ? ` → ${check.location}` : ""),
+          );
+        }
+      }
+    }
+  } finally {
+    const scenarioA = SCENARIOS[0];
+    await setScenario(parent.id, scenarioA);
+    console.log("");
+    console.log(
+      `Родитель возвращён в сценарий A (${scenarioA.status}, ` +
+        `${formatDate(scenarioA.expiresAt)}).`,
+    );
+  }
+
+  const failed = results.filter((result) => !result.passed);
+
+  console.log("");
+  for (const result of results) {
+    console.log(
+      `СЦЕНАРИЙ ${result.scenario.key} (${result.scenario.status}): ` +
+        `ДОЛЖНО=${formatIslands(result.scenario.expected)} | ` +
+        `ФАКТ=${formatIslands(result.actual)} → ` +
+        (result.passed ? "✅" : "❌"),
+    );
+  }
+
+  if (failed.length > 0) {
+    process.exitCode = 1;
+  }
+}
+
+main()
+  .catch((error: unknown) => {
+    console.error(
+      "ОШИБКА:",
+      error instanceof Error ? error.message : error,
+    );
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
