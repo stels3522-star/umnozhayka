@@ -1,18 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import { CHILDREN } from "@/lib/children";
-import { PLANS } from "@/lib/plans";
+import { YEARLY_PLAN } from "@/lib/plans";
 import { useProgressStore, useSettingsStore } from "@/lib/store";
+import {
+  isSubscriptionActive,
+  type SubscriptionInfo,
+} from "@/lib/subscription";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 const GOAL_OPTIONS = [10, 15, 20, 30] as const;
+
+const EXPIRES_FORMATTER = new Intl.DateTimeFormat("ru-RU", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 interface SettingSwitchProps {
   label: string;
@@ -57,7 +69,49 @@ function SettingSwitch({
   );
 }
 
-export function ParentSettingsForm() {
+interface ParentSettingsFormProps {
+  subscription: SubscriptionInfo | null;
+}
+
+function getSubscriptionStatus(subscription: SubscriptionInfo | null): {
+  label: string;
+  tone: string;
+} {
+  if (!subscription) {
+    return {
+      label: "Данные подписки недоступны",
+      tone: "bg-surface-muted text-ink-muted",
+    };
+  }
+
+  const expiresDate = subscription.expiresAt
+    ? new Date(subscription.expiresAt)
+    : null;
+  const expiresLabel =
+    expiresDate && Number.isFinite(expiresDate.getTime())
+      ? EXPIRES_FORMATTER.format(expiresDate)
+      : null;
+
+  if (isSubscriptionActive(subscription)) {
+    return {
+      label:
+        subscription.status === "trial"
+          ? `Пробный период до ${expiresLabel}`
+          : `Активна до ${expiresLabel}`,
+      tone: "bg-success-soft text-success-text",
+    };
+  }
+
+  return {
+    label: expiresLabel ? `Истекла ${expiresLabel}` : "Не активна",
+    tone: "bg-error-soft text-error-text",
+  };
+}
+
+export function ParentSettingsForm({
+  subscription,
+}: ParentSettingsFormProps) {
+  const router = useRouter();
   const dailyGoalMinutes = useSettingsStore(
     (state) => state.dailyGoalMinutes,
   );
@@ -67,7 +121,6 @@ export function ParentSettingsForm() {
   const emailReports = useSettingsStore(
     (state) => state.emailReports,
   );
-  const plan = useSettingsStore((state) => state.plan);
   const setDailyGoal = useSettingsStore((state) => state.setDailyGoal);
   const setSoundEnabled = useSettingsStore(
     (state) => state.setSoundEnabled,
@@ -75,19 +128,64 @@ export function ParentSettingsForm() {
   const setEmailReports = useSettingsStore(
     (state) => state.setEmailReports,
   );
-  const setPlan = useSettingsStore((state) => state.setPlan);
   const resetChildProgress = useProgressStore(
     (state) => state.resetChildProgress,
   );
 
   const [pendingReset, setPendingReset] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [activating, setActivating] = useState(false);
+  const [activationNotice, setActivationNotice] = useState("");
+  const [activationError, setActivationError] = useState("");
   const configured = isSupabaseConfigured();
+  const status = getSubscriptionStatus(subscription);
 
   function handleReset(childId: string, childName: string) {
     resetChildProgress(childId);
     setPendingReset(null);
     setNotice(`Прогресс ${childName} сброшен. Можно начинать заново.`);
+  }
+
+  async function handleActivate() {
+    setActivating(true);
+    setActivationError("");
+    setActivationNotice("");
+
+    try {
+      const response = await fetch("/api/subscription/activate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          subscription ? { parentId: subscription.parentId } : {},
+        ),
+      });
+
+      if (!response.ok) {
+        const data: unknown = await response.json().catch(() => null);
+        const message =
+          data &&
+          typeof data === "object" &&
+          "error" in data &&
+          typeof data.error === "string"
+            ? data.error
+            : `Не удалось оформить подписку (код ${response.status}).`;
+
+        throw new Error(message);
+      }
+
+      setActivationNotice(
+        "Готово! Подписка активирована, все острова открыты.",
+      );
+      router.refresh();
+    } catch (error) {
+      setActivationError(
+        error instanceof Error
+          ? error.message
+          : "Не удалось оформить подписку. Попробуйте ещё раз.",
+      );
+    } finally {
+      setActivating(false);
+    }
   }
 
   return (
@@ -99,7 +197,7 @@ export function ParentSettingsForm() {
           </p>
           <h1 className="mt-2 text-h1">Родительский кабинет</h1>
           <p className="mt-3 text-lg text-ink-muted">
-            Цель на день, уведомления, тариф и управление прогрессом
+            Цель на день, уведомления, подписка и управление прогрессом
             детей.
           </p>
         </div>
@@ -168,79 +266,90 @@ export function ParentSettingsForm() {
         aria-labelledby="plans-title"
         className="mt-8 scroll-mt-24"
       >
-        <h2 id="plans-title" className="text-h2">
-          Подписка
-        </h2>
-        <p className="mt-1 text-sm text-ink-muted">
-          В демо-версии выбор тарифа сохраняется на этом устройстве
-          и ни к чему не обязывает.
-        </p>
-
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          {PLANS.map((planOption) => {
-            const selected = plan === planOption.id;
-
-            return (
-              <div
-                key={planOption.id}
-                className={cn(
-                  "relative flex flex-col rounded-card border-2 p-5",
-                  selected
-                    ? "border-primary bg-primary-soft/40"
-                    : "border-border bg-surface",
-                )}
-              >
-                {planOption.recommended ? (
-                  <span className="absolute -top-3 left-4 rounded-pill bg-secondary px-3 py-1 text-xs font-extrabold text-ink shadow-soft">
-                    Выбор семей
-                  </span>
-                ) : null}
-
-                <p className="font-heading text-lg font-bold text-ink">
-                  {planOption.name}
-                </p>
-                <p className="mt-2">
-                  <span className="font-heading text-3xl font-extrabold text-ink">
-                    {planOption.price}
-                  </span>{" "}
-                  <span className="text-sm text-ink-muted">
-                    / {planOption.period}
-                  </span>
-                </p>
-                <p className="mt-2 text-sm text-ink-muted">
-                  {planOption.description}
-                </p>
-
-                <ul className="mt-4 flex-1 space-y-2 text-sm text-ink">
-                  {planOption.features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-2"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="mt-0.5 font-extrabold text-success-text"
-                      >
-                        ✓
-                      </span>
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-
-                <Button
-                  variant={selected ? "success" : "secondary"}
-                  fullWidth
-                  className="mt-5"
-                  aria-pressed={selected}
-                  onClick={() => setPlan(planOption.id)}
-                >
-                  {selected ? "Текущий план" : "Выбрать"}
-                </Button>
-              </div>
-            );
-          })}
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="plans-title" className="text-h2">
+              Подписка
+            </h2>
+            <p className="mt-1 text-sm text-ink-muted">
+              Одна годовая подписка на всю семью. Новым семьям — 7 дней
+              бесплатно.
+            </p>
+          </div>
+          <span
+            className={cn(
+              "rounded-pill px-4 py-2 text-sm font-extrabold",
+              status.tone,
+            )}
+          >
+            {status.label}
+          </span>
         </div>
+
+        <Card
+          padding="lg"
+          className="mt-5 overflow-hidden border-primary/25 bg-gradient-to-br from-primary-soft/70 via-surface to-secondary-soft/60"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-6">
+            <div>
+              <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-primary-active">
+                {YEARLY_PLAN.name}
+              </p>
+              <p className="mt-2">
+                <span className="font-heading text-4xl font-extrabold text-ink">
+                  {YEARLY_PLAN.price}
+                </span>{" "}
+                <span className="text-lg font-semibold text-ink-muted">
+                  / {YEARLY_PLAN.period}
+                </span>
+              </p>
+              <p className="mt-1 text-sm font-semibold text-ink-muted">
+                {YEARLY_PLAN.monthlyPrice}
+              </p>
+            </div>
+
+            <span className="rounded-pill bg-secondary px-4 py-2 text-sm font-extrabold text-ink shadow-soft">
+              Выгодно на год
+            </span>
+          </div>
+
+          <p className="mt-4 max-w-2xl text-sm text-ink-muted">
+            {YEARLY_PLAN.description}
+          </p>
+
+          <ul className="mt-6 grid gap-3 text-sm text-ink sm:grid-cols-2">
+            {YEARLY_PLAN.features.map((feature) => (
+              <li key={feature} className="flex items-start gap-2">
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 font-extrabold text-success-text"
+                >
+                  ✓
+                </span>
+                {feature}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <Button
+              size="lg"
+              loading={activating}
+              onClick={handleActivate}
+            >
+              Оформить за 990 ₽
+            </Button>
+            <p
+              aria-live="polite"
+              className={cn(
+                "text-sm font-semibold",
+                activationError ? "text-error-text" : "text-success-text",
+              )}
+            >
+              {activationError || activationNotice}
+            </p>
+          </div>
+        </Card>
       </section>
 
       <Card padding="lg" className="mt-8">

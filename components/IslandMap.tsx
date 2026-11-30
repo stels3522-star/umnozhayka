@@ -5,7 +5,12 @@ import { useEffect, useState } from "react";
 
 import { StarRating } from "@/components/game/StarRating";
 import { Card } from "@/components/ui/Card";
+import { buttonVariants } from "@/components/ui/button-styles";
 import { ISLAND_MULTIPLIERS, getIslandName } from "@/lib/islands";
+import {
+  isSubscriptionActive,
+  type SubscriptionInfo,
+} from "@/lib/subscription";
 import { cn } from "@/lib/utils";
 
 type IslandStatus = "locked" | "current" | "completed";
@@ -20,6 +25,8 @@ interface IslandMapProps {
   childId: string;
   currentMultiplier: number;
   totalStars: number;
+  /** null — демо-профиль, подписка не ограничивает карту. */
+  subscription: SubscriptionInfo | null;
 }
 
 const STATUS_LABELS: Record<IslandStatus, string> = {
@@ -188,11 +195,17 @@ export function IslandMap({
   childId,
   currentMultiplier,
   totalStars,
+  subscription,
 }: IslandMapProps) {
   const [progress, setProgress] = useState<IslandProgress[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+
+  // Демо-профили без родителя не ограничиваем. Для реального ребёнка
+  // карта открыта только при действующей trial/active подписке.
+  const subscriptionExpired =
+    subscription !== null && !isSubscriptionActive(subscription);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -262,6 +275,36 @@ export function IslandMap({
         </div>
       </div>
 
+      {subscriptionExpired ? (
+        <div
+          role="status"
+          className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-card border border-secondary/50 bg-secondary-soft/70 p-4 sm:p-5"
+        >
+          <div>
+            <p className="font-heading text-lg font-bold text-ink">
+              Подписка истекла — оформить за 990 ₽
+            </p>
+            <p className="mt-1 text-sm text-ink-muted">
+              Сейчас открыт только остров ×2. После оплаты откроются все
+              острова.
+            </p>
+          </div>
+          <Link
+            href={
+              subscription
+                ? `/parent/settings?parentId=${subscription.parentId}#plans`
+                : "/parent/settings#plans"
+            }
+            className={buttonVariants({
+              size: "sm",
+              className: "shrink-0",
+            })}
+          >
+            Оформить за 990 ₽
+          </Link>
+        </div>
+      ) : null}
+
       <div className="map-grid mt-5 rounded-card border border-border/60 bg-surface-muted/60 p-4 sm:p-6">
         {error ? (
           <div
@@ -306,11 +349,21 @@ export function IslandMap({
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {ISLAND_MULTIPLIERS.map((multiplier, index) => {
-              const status = getIslandStatus(
+              const progressStatus = getIslandStatus(
                 progress,
                 multiplier,
                 currentMultiplier,
               );
+              // Без подписки оставляем только остров ×2: он всегда
+              // доступен как бесплатное знакомство с игрой.
+              const lockedBySubscription =
+                subscriptionExpired && multiplier !== 2;
+              const status: IslandStatus = lockedBySubscription
+                ? "locked"
+                : subscriptionExpired &&
+                    progressStatus === "locked"
+                  ? "current"
+                  : progressStatus;
               const isLocked = status === "locked";
 
               return (
@@ -322,7 +375,11 @@ export function IslandMap({
                   {isLocked ? (
                     <div
                       aria-disabled="true"
-                      title="Сначала пройди предыдущий остров"
+                      title={
+                        lockedBySubscription
+                          ? "Оформите подписку, чтобы открыть остров"
+                          : "Сначала пройди предыдущий остров"
+                      }
                       className="h-full cursor-not-allowed"
                     >
                       <IslandTile

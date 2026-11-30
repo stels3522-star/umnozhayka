@@ -10,12 +10,14 @@ import { Card } from "@/components/ui/Card";
 import { ISLAND_MULTIPLIERS } from "@/lib/islands";
 import { getMnemonic } from "@/lib/mnemonics";
 import { useProgressStore } from "@/lib/store";
+import type { SubscriptionInfo } from "@/lib/subscription";
 
 interface ChildWorldMapProps {
   childId: string;
   childName: string;
   currentMultiplier: number;
   totalStars: number;
+  subscription: SubscriptionInfo | null;
 }
 
 export function ChildWorldMap({
@@ -23,6 +25,7 @@ export function ChildWorldMap({
   childName,
   currentMultiplier,
   totalStars,
+  subscription,
 }: ChildWorldMapProps) {
   const setActiveChild = useProgressStore(
     (state) => state.setActiveChild,
@@ -147,6 +150,7 @@ export function ChildWorldMap({
         childId={childId}
         currentMultiplier={currentMultiplier}
         totalStars={totalStars}
+        subscription={subscription}
       />
     </main>
   );

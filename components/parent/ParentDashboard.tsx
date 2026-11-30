@@ -6,8 +6,8 @@ import { StarRating } from "@/components/game/StarRating";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import { CHILDREN } from "@/lib/children";
-import { getPlanInfo } from "@/lib/plans";
-import { useProgressStore, useSettingsStore } from "@/lib/store";
+import { YEARLY_PLAN } from "@/lib/plans";
+import { useProgressStore } from "@/lib/store";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import {
   MULTIPLIERS,
@@ -151,8 +151,6 @@ function ChildProgressCard({ child }: { child: ChildProfile }) {
 
 export function ParentDashboard() {
   const children = useProgressStore((state) => state.children);
-  const plan = useSettingsStore((state) => state.plan);
-  const planInfo = getPlanInfo(plan);
   const overall = getOverallStats(children);
   const configured = isSupabaseConfigured();
 
@@ -198,8 +196,8 @@ export function ParentDashboard() {
         />
         <StatTile
           label="Тариф"
-          value={planInfo.name}
-          hint={`${planInfo.price} · ${planInfo.period}`}
+          value={YEARLY_PLAN.name}
+          hint={`${YEARLY_PLAN.price} · ${YEARLY_PLAN.period}`}
           tone="surface"
         />
       </div>
@@ -211,20 +209,20 @@ export function ParentDashboard() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-caption font-bold uppercase tracking-[0.12em] text-ink-muted">
-              Текущий план
+              Подписка
             </p>
             <p className="mt-1 font-heading text-xl font-bold text-ink">
-              {planInfo.name} · {planInfo.price}
+              {YEARLY_PLAN.name} · {YEARLY_PLAN.price}
             </p>
             <p className="mt-1 text-sm text-ink-muted">
-              {planInfo.description}
+              {YEARLY_PLAN.description}
             </p>
           </div>
           <Link
             href="/parent/settings#plans"
             className={buttonVariants({ size: "sm" })}
           >
-            Сменить план
+            Оформить за 990 ₽
           </Link>
         </div>
       </Card>

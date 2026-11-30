@@ -6,6 +6,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { ChildWorldMap } from "@/components/game/ChildWorldMap";
 import { getChildById } from "@/lib/children";
 import { prisma } from "@/lib/prisma";
+import type { SubscriptionInfo } from "@/lib/subscription";
 import { isUuid } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,8 @@ interface ChildSummary {
   name: string;
   currentMultiplier: number;
   totalStars: number;
+  /** null — демо-профиль без родителя и без ограничений подписки. */
+  subscription: SubscriptionInfo | null;
 }
 
 /**
@@ -36,6 +39,7 @@ const getChildSummary = cache(
         name: demoChild.name,
         currentMultiplier: 2,
         totalStars: 0,
+        subscription: null,
       };
     }
 
@@ -46,6 +50,13 @@ const getChildSummary = cache(
         name: true,
         currentMultiplier: true,
         totalStars: true,
+        parent: {
+          select: {
+            id: true,
+            subscriptionStatus: true,
+            subscriptionExpiresAt: true,
+          },
+        },
       },
     });
 
@@ -58,6 +69,12 @@ const getChildSummary = cache(
       name: child.name,
       currentMultiplier: child.currentMultiplier ?? 2,
       totalStars: Math.max(0, child.totalStars ?? 0),
+      subscription: {
+        parentId: child.parent.id,
+        status: child.parent.subscriptionStatus,
+        expiresAt:
+          child.parent.subscriptionExpiresAt?.toISOString() ?? null,
+      },
     };
   },
 );
@@ -86,6 +103,7 @@ export default async function ChildPage({ params }: ChildPageProps) {
         childName={child.name}
         currentMultiplier={child.currentMultiplier}
         totalStars={child.totalStars}
+        subscription={child.subscription}
       />
     </>
   );

@@ -81,21 +81,8 @@ export interface BattleResult {
 /*  Родительский раздел                                                */
 /* ------------------------------------------------------------------ */
 
-export type SubscriptionPlan = "free" | "family" | "premium";
-
-export interface SubscriptionPlanInfo {
-  id: SubscriptionPlan;
-  name: string;
-  price: string;
-  period: string;
-  description: string;
-  features: readonly string[];
-  recommended?: boolean;
-}
-
 export interface ParentSettings {
   dailyGoalMinutes: number;
   soundEnabled: boolean;
   emailReports: boolean;
-  plan: SubscriptionPlan;
 }
