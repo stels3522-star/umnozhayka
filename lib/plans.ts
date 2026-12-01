@@ -1,6 +1,6 @@
 /**
  * Единственная подписка проекта: 990 ₽ за год.
- * Пробный период на 7 дней задаётся в базе (subscription_status = trial).
+ * Пробный период на 3 дня задаётся в базе (subscription_status = trial).
  */
 export const YEARLY_PLAN = {
   id: "yearly",

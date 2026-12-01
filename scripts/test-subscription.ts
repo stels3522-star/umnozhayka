@@ -47,7 +47,7 @@ const SCENARIOS: readonly Scenario[] = [
   {
     key: "B",
     status: "trial",
-    expiresAt: new Date(now + 7 * DAY_MS),
+    expiresAt: new Date(now + 3 * DAY_MS),
     expected: [...ISLANDS],
   },
   {

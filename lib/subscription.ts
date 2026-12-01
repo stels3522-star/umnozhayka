@@ -1,7 +1,7 @@
 /** Параметры единственной подписки «Умножай-ки». */
 export const SUBSCRIPTION_PRICE = 990;
 export const SUBSCRIPTION_DAYS = 365;
-export const TRIAL_DAYS = 7;
+export const TRIAL_DAYS = 3;
 
 /**
  * Временный демо-родитель, пока в приложении не подключён вход.

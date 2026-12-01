@@ -273,7 +273,7 @@ export function ParentSettingsForm({
               Подписка
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Одна годовая подписка на всю семью. Новым семьям — 7 дней
+              Одна годовая подписка на всю семью. Новым семьям — 3 дня
               бесплатно.
             </p>
           </div>
