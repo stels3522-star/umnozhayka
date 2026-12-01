@@ -435,7 +435,7 @@ export function IslandMap({
                       aria-current={
                         status === "current" ? "step" : undefined
                       }
-                      className="block h-full rounded-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
+                      className="block h-full rounded-card transition-transform duration-200 ease-out hover:-translate-y-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                     >
                       <IslandTile
                         multiplier={multiplier}

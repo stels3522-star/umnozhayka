@@ -93,19 +93,27 @@ export const characterColors = {
 /* ------------------------------------------------------------------ */
 
 /**
+ * Игровой дисплейный шрифт. Fredoka One не содержит кириллицу,
+ * поэтому для русских заголовков сразу идёт Russo One, а Comfortaa
+ * остаётся запасным вариантом из next/font.
+ */
+const displayFontStack = [
+  '"Fredoka One"',
+  '"Russo One"',
+  "var(--font-comfortaa)",
+  "Comfortaa",
+  "ui-rounded",
+  "system-ui",
+  "sans-serif",
+] as const;
+
+/**
  * Массивы для Tailwind. Первым идёт CSS-переменная из next/font,
  * затем запасные варианты на случай, если шрифт ещё не загрузился.
  */
 export const fontFamilies = {
-  heading: [
-    "var(--font-comfortaa)",
-    "Comfortaa",
-    "var(--font-nunito)",
-    "Nunito",
-    "ui-rounded",
-    "system-ui",
-    "sans-serif",
-  ],
+  display: displayFontStack,
+  heading: displayFontStack,
   body: [
     "var(--font-nunito)",
     "Nunito",
@@ -248,6 +256,19 @@ export const keyframes = {
     "0%, 100%": { opacity: "1", transform: "scale(1)" },
     "50%": { opacity: "0.85", transform: "scale(1.03)" },
   },
+  "pulse-slow": {
+    "0%, 100%": { opacity: "1" },
+    "50%": { opacity: "0.7" },
+  },
+  shake: {
+    "0%, 100%": { transform: "translateX(0)" },
+    "25%": { transform: "translateX(-5px)" },
+    "75%": { transform: "translateX(5px)" },
+  },
+  flash: {
+    "0%": { opacity: "0.55" },
+    "100%": { opacity: "0" },
+  },
 } as const;
 
 export const animations = {
@@ -255,6 +276,9 @@ export const animations = {
   "pop-in": "pop-in 400ms cubic-bezier(0.22, 1, 0.36, 1) both",
   wiggle: "wiggle 500ms ease-in-out",
   "pulse-soft": "pulse-soft 3s ease-in-out infinite",
+  "pulse-slow": "pulse-slow 2.5s ease-in-out infinite",
+  shake: "shake 0.5s ease-in-out",
+  flash: "flash 300ms ease-out forwards",
 } as const;
 
 /* ------------------------------------------------------------------ */

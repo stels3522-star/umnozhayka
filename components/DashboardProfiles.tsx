@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
+import { gameButtonVariants } from "@/components/game-button-styles";
 import { StarRating } from "@/components/game/StarRating";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
@@ -222,7 +223,7 @@ export function DashboardProfiles() {
           >
             <Card
               interactive
-              className="flex h-full flex-col border-border/70"
+              className="flex h-full flex-col border-border/70 hover:-translate-y-2"
             >
               <div className="flex items-center gap-4">
                 <span
@@ -287,7 +288,7 @@ export function DashboardProfiles() {
 
               <div className="mt-auto pt-5">
                 <span
-                  className={buttonVariants({
+                  className={gameButtonVariants({
                     fullWidth: true,
                     size: "md",
                   })}

@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import confetti from "canvas-confetti";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -15,7 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import { getIslandTitle } from "@/lib/islands";
-import { isUuid } from "@/lib/utils";
+import { isUuid, cn } from "@/lib/utils";
 import type { AnswerStatus, Emotion } from "@/types";
 
 const CORRECT_DELAY = 1000;
@@ -203,6 +204,31 @@ export function BossBattle({
   const islandTitle = getIslandTitle(multiplier);
 
   const completeBattle = useCallback(async () => {
+    if (!reduceMotion) {
+      confetti({
+        particleCount: 150,
+        spread: 90,
+        origin: { y: 0.6 },
+        colors: ["#FFD93D", "#6C5CE7", "#FD79A8", "#00B894"],
+      });
+      window.setTimeout(() => {
+        confetti({
+          particleCount: 100,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 },
+        });
+      }, 500);
+      window.setTimeout(() => {
+        confetti({
+          particleCount: 100,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 },
+        });
+      }, 500);
+    }
+
     setFeedback("victory");
     setBossHp(0);
     setAlyonaMessage("Ты победил! Я горжусь тобой!");
@@ -246,7 +272,7 @@ export function BossBattle({
           : "Не удалось сохранить победу.",
       );
     }
-  }, [canPersist, childId, multiplier]);
+  }, [canPersist, childId, multiplier, reduceMotion]);
 
   useEffect(() => {
     if (feedback === "correct") {
@@ -578,6 +604,15 @@ export function BossBattle({
             aria-hidden="true"
             className="absolute -right-10 bottom-0 h-56 w-56 rounded-full bg-error/30 blur-3xl"
           />
+          <div
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute inset-0 z-10 bg-green-100",
+              feedback === "correct"
+                ? "animate-flash motion-reduce:animate-none"
+                : "opacity-0",
+            )}
+          />
 
           <div className="relative p-5 sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -617,10 +652,17 @@ export function BossBattle({
               transition={{ duration: 0.4 }}
               className="mx-auto w-fit"
             >
-              <BossCharacter
-                mood={bossMood}
-                className="w-44 sm:w-56"
-              />
+              <div
+                className={cn(
+                  feedback === "correct" &&
+                    "animate-shake motion-reduce:animate-none",
+                )}
+              >
+                <BossCharacter
+                  mood={bossMood}
+                  className="w-44 sm:w-56"
+                />
+              </div>
             </motion.div>
 
             <div className="mt-3">
@@ -634,10 +676,10 @@ export function BossBattle({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={bossHp}
-                className="mt-2 h-4 overflow-hidden rounded-pill bg-black/30"
+                className="mt-2 h-6 overflow-hidden rounded-pill bg-black/30 ring-1 ring-white/20"
               >
                 <div
-                  className="h-full rounded-pill bg-gradient-to-r from-error-active via-error to-secondary transition-[width] duration-500 ease-out-soft"
+                  className="h-full rounded-pill bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 animate-pulse-slow transition-[width] duration-500 ease-out-soft motion-reduce:animate-none"
                   style={{ width: `${bossHp}%` }}
                 />
               </div>

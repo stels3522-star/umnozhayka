@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { GameButton } from "@/components/GameButton";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
@@ -332,13 +333,13 @@ export function ParentSettingsForm({
           </ul>
 
           <div className="mt-7 flex flex-wrap items-center gap-4">
-            <Button
+            <GameButton
               size="lg"
               loading={activating}
               onClick={handleActivate}
             >
               Оформить за 990 ₽
-            </Button>
+            </GameButton>
             <p
               aria-live="polite"
               className={cn(

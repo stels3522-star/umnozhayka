@@ -61,9 +61,19 @@ module.exports = {
           muted: colors.textMuted,
         },
         border: colors.border,
+        brand: {
+          yellow: "#FFD93D",
+          purple: "#6C5CE7",
+          pink: "#FD79A8",
+          green: "#00B894",
+          red: "#FF6B6B",
+          cream: "#FFF8E7",
+        },
       },
       fontFamily: {
         sans: fontFamilies.body,
+        body: fontFamilies.body,
+        display: fontFamilies.display,
         heading: fontFamilies.heading,
       },
       fontSize: {

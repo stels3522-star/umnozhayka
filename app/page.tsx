@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Brand } from "@/components/Brand";
+import { gameButtonVariants } from "@/components/game-button-styles";
 import { HeroVisual } from "@/components/landing/HeroVisual";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
@@ -93,13 +94,13 @@ export default function HomePage() {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/register"
-              className={buttonVariants({ size: "lg" })}
+              className={gameButtonVariants({ size: "lg" })}
             >
               Начать бесплатно
             </Link>
             <Link
               href="/login"
-              className={buttonVariants({
+              className={gameButtonVariants({
                 variant: "secondary",
                 size: "lg",
               })}
@@ -326,7 +327,7 @@ export default function HomePage() {
             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
                 href="/register"
-                className={buttonVariants({
+                className={gameButtonVariants({
                   variant: "secondary",
                   size: "lg",
                 })}

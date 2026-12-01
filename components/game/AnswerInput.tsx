@@ -2,7 +2,7 @@
 
 import { useId, type FormEvent } from "react";
 
-import { Button } from "@/components/ui/Button";
+import { GameButton } from "@/components/GameButton";
 import { cn } from "@/lib/utils";
 import type { AnswerStatus } from "@/types";
 
@@ -83,14 +83,14 @@ export function AnswerInput({
           )}
         />
 
-        <Button
+        <GameButton
           type="submit"
           size="lg"
           disabled={disabled || value.length === 0}
           className="sm:w-auto"
         >
           {buttonLabel}
-        </Button>
+        </GameButton>
       </div>
 
       <p
