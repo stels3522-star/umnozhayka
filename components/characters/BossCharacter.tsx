@@ -9,6 +9,8 @@ export type BossMood = "idle" | "hit" | "defeated";
 interface BossCharacterProps {
   mood?: BossMood;
   className?: string;
+  /** Размер самого изображения — обёртка задаёт только внешний блок. */
+  imageClassName?: string;
 }
 
 /**
@@ -19,6 +21,7 @@ interface BossCharacterProps {
 export function BossCharacter({
   mood = "idle",
   className,
+  imageClassName,
 }: BossCharacterProps) {
   const reduceMotion = useReducedMotion();
 
@@ -55,7 +58,10 @@ export function BossCharacter({
       <img
         src="/dragon.jpg"
         alt="Дракон"
-        className="w-32 h-32 object-contain mx-auto rounded-3xl"
+        className={cn(
+          "w-32 h-32 object-contain mx-auto rounded-3xl",
+          imageClassName,
+        )}
       />
     </motion.div>
   );

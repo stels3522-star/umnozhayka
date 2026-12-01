@@ -5,7 +5,6 @@ import confetti from "canvas-confetti";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-import { AlyonaCharacter } from "@/components/characters/AlyonaCharacter";
 import {
   BossCharacter,
   type BossMood,
@@ -17,7 +16,7 @@ import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import { getIslandTitle } from "@/lib/islands";
 import { isUuid, cn } from "@/lib/utils";
-import type { AnswerStatus, Emotion } from "@/types";
+import type { AnswerStatus } from "@/types";
 
 const CORRECT_DELAY = 1000;
 const WRONG_DELAY = 2000;
@@ -557,12 +556,6 @@ export function BossBattle({
 
   const bossMood: BossMood =
     feedback === "correct" ? "hit" : "idle";
-  const alyonaEmotion: Emotion =
-    feedback === "correct"
-      ? "excited"
-      : feedback === "wrong"
-        ? "encouraging"
-        : "happy";
   const answerStatus: AnswerStatus =
     feedback === "correct"
       ? "correct"
@@ -577,24 +570,24 @@ export function BossBattle({
         : "Дракон почти побеждён!";
 
   return (
-    <main className="page-shell py-8 sm:py-12">
-      <div className="mx-auto max-w-3xl">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <main className="page-shell flex h-[calc(100dvh-74px)] flex-col overflow-hidden py-2 sm:py-3">
+      <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center justify-between gap-2">
           <Link
             href={`/child/${childId}`}
-            className="inline-flex min-h-touch items-center gap-2 rounded-pill px-3 text-sm font-extrabold text-ink-muted transition-colors duration-base hover:bg-surface hover:text-ink"
+            className="inline-flex min-h-touch items-center gap-1.5 rounded-pill px-2 text-xs font-extrabold text-ink-muted transition-colors duration-base hover:bg-surface hover:text-ink sm:min-h-10 sm:gap-2 sm:px-3 sm:text-sm"
           >
             <span aria-hidden="true">←</span>
             Сбежать от дракона
           </Link>
-          <span className="inline-flex items-center rounded-pill bg-primary-soft px-4 py-2 text-sm font-extrabold text-primary-active">
+          <span className="inline-flex items-center rounded-pill bg-primary-soft px-3 py-1.5 text-xs font-extrabold text-primary-active sm:px-4 sm:py-2 sm:text-sm">
             Босс · ×{multiplier}
           </span>
         </div>
 
         <Card
           padding="none"
-          className="relative mt-5 overflow-hidden border-primary-active/30 bg-gradient-to-br from-primary-active via-primary to-error-active text-white shadow-lifted"
+          className="relative shrink-0 overflow-hidden border-primary-active/30 bg-gradient-to-br from-primary-active via-primary to-error-active text-white shadow-lifted"
         >
           <div
             aria-hidden="true"
@@ -614,31 +607,7 @@ export function BossBattle({
             )}
           />
 
-          <div className="relative p-5 sm:p-8">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-white/70">
-                  Арена дракона
-                </p>
-                <h1 className="mt-2 text-h2 text-white">
-                  {bossTitle}
-                </h1>
-                <p className="mt-1 text-sm font-semibold text-white/70">
-                  Остров {islandTitle} · бой {currentIndex + 1} из{" "}
-                  {examples.length}
-                </p>
-              </div>
-
-              <div className="rounded-control bg-black/25 px-4 py-3 text-right backdrop-blur">
-                <p className="text-caption font-bold uppercase tracking-[0.14em] text-white/70">
-                  Здоровье дракона
-                </p>
-                <p className="mt-1 font-heading text-2xl font-extrabold">
-                  {bossHp}%
-                </p>
-              </div>
-            </div>
-
+          <div className="relative flex items-center gap-3 p-3 sm:gap-5 sm:p-4">
             <motion.div
               animate={
                 reduceMotion
@@ -650,7 +619,7 @@ export function BossBattle({
                       : { scale: 1 }
               }
               transition={{ duration: 0.4 }}
-              className="mx-auto w-fit"
+              className="shrink-0"
             >
               <div
                 className={cn(
@@ -660,59 +629,51 @@ export function BossBattle({
               >
                 <BossCharacter
                   mood={bossMood}
-                  className="w-44 sm:w-56"
+                  imageClassName="h-32 w-32 sm:h-36 sm:w-36"
                 />
               </div>
             </motion.div>
 
-            <div className="mt-3">
-              <div className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.14em] text-white/70">
-                <span>HP</span>
-                <span>{bossHp}%</span>
-              </div>
-              <div
-                role="progressbar"
-                aria-label="Здоровье дракона"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={bossHp}
-                className="mt-2 h-6 overflow-hidden rounded-pill bg-black/30 ring-1 ring-white/20"
-              >
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70 sm:text-xs">
+                Арена дракона
+              </p>
+              <h1 className="mt-0.5 text-lg leading-tight text-white sm:mt-1 sm:text-xl">
+                {bossTitle}
+              </h1>
+              <p className="mt-0.5 truncate text-[11px] font-semibold text-white/70 sm:text-sm">
+                Остров {islandTitle} · бой {currentIndex + 1} из{" "}
+                {examples.length}
+              </p>
+
+              <div className="mt-1.5 sm:mt-2.5">
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-white/70 sm:text-xs">
+                  <span>Здоровье дракона</span>
+                  <span>{bossHp}%</span>
+                </div>
                 <div
-                  className="h-full rounded-pill bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 animate-pulse-slow transition-[width] duration-500 ease-out-soft motion-reduce:animate-none"
-                  style={{ width: `${bossHp}%` }}
-                />
+                  role="progressbar"
+                  aria-label="Здоровье дракона"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={bossHp}
+                  className="mt-1 h-2.5 overflow-hidden rounded-pill bg-black/30 ring-1 ring-white/20 sm:h-3"
+                >
+                  <div
+                    className="h-full rounded-pill bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 animate-pulse-slow transition-[width] duration-500 ease-out-soft motion-reduce:animate-none"
+                    style={{ width: `${bossHp}%` }}
+                  />
+                </div>
               </div>
             </div>
           </div>
         </Card>
 
         <Card
-          padding="md"
-          className="mt-5 border-primary/20 bg-primary-soft/40"
+          padding="none"
+          className="flex min-h-0 flex-1 flex-col border-primary/20 bg-surface p-3 sm:p-4"
         >
-          <div className="flex items-start gap-4">
-            <AlyonaCharacter
-              emotion={alyonaEmotion}
-              size="sm"
-              className="hidden shrink-0 sm:block"
-            />
-            <div>
-              <p className="font-heading text-lg font-bold text-ink">
-                Алёна
-              </p>
-              <p
-                aria-live="polite"
-                className="mt-1 text-sm text-ink-muted"
-              >
-                {alyonaMessage}
-              </p>
-            </div>
-          </div>
-        </Card>
-
-        <Card padding="lg" className="mt-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-ink-muted">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] font-bold text-ink-muted sm:text-sm">
             <span>
               Пример {currentIndex + 1} из {examples.length}
             </span>
@@ -728,7 +689,7 @@ export function BossBattle({
             aria-valuemax={examples.length}
             aria-valuenow={answered}
             aria-valuetext={`${answered} из ${examples.length}`}
-            className="mt-3 h-2 overflow-hidden rounded-pill bg-primary-soft"
+            className="mt-1.5 h-1.5 shrink-0 overflow-hidden rounded-pill bg-primary-soft sm:mt-2 sm:h-2"
           >
             <div
               className="h-full rounded-pill bg-primary transition-[width] duration-500 ease-out-soft"
@@ -736,19 +697,31 @@ export function BossBattle({
             />
           </div>
 
-          <div className="mt-8 text-center">
-            <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-primary-active">
-              Атакуй дракона!
-            </p>
+          <div className="flex min-h-0 flex-1 flex-col justify-center">
+            <div className="mt-2 text-center sm:mt-3">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary-active sm:text-xs">
+                Атакуй дракона!
+              </p>
+              <p
+                className="mt-1 font-heading text-5xl font-extrabold leading-none text-ink sm:mt-1.5"
+                aria-label={`${multiplier} умножить на ${currentExample.multiplicand}`}
+              >
+                {multiplier} × {currentExample.multiplicand} = ?
+              </p>
+            </div>
+
             <p
-              className="mt-3 font-heading text-math font-extrabold text-ink"
-              aria-label={`${multiplier} умножить на ${currentExample.multiplicand}`}
+              aria-live="polite"
+              className="mt-1.5 line-clamp-2 text-center text-xs font-semibold text-ink-muted sm:mt-2 sm:text-sm"
             >
-              {multiplier} × {currentExample.multiplicand} = ?
+              <span className="font-extrabold text-primary-active">
+                Алёна:
+              </span>{" "}
+              {alyonaMessage}
             </p>
           </div>
 
-          <div className="mt-8">
+          <div className="mt-3 shrink-0 sm:mt-4">
             <AnswerInput
               value={answer}
               onValueChange={setAnswer}
@@ -763,7 +736,7 @@ export function BossBattle({
           </div>
         </Card>
 
-        <p className="mt-6 text-center text-sm text-ink-muted">
+        <p className="hidden shrink-0 text-center text-xs font-semibold text-ink-muted sm:block">
           💡 Если ошибёшься — дракон восстановит силы, но Алёна
           поможет!
         </p>
