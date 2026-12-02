@@ -10,6 +10,10 @@ import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import { CHILDREN } from "@/lib/children";
 import { YEARLY_PLAN } from "@/lib/plans";
+import {
+  playUnlock,
+  setSoundEnabled as setAudioEnabled,
+} from "@/lib/sounds";
 import { useProgressStore, useSettingsStore } from "@/lib/store";
 import {
   isSubscriptionActive,
@@ -123,7 +127,7 @@ export function ParentSettingsForm({
     (state) => state.emailReports,
   );
   const setDailyGoal = useSettingsStore((state) => state.setDailyGoal);
-  const setSoundEnabled = useSettingsStore(
+  const setSoundPreference = useSettingsStore(
     (state) => state.setSoundEnabled,
   );
   const setEmailReports = useSettingsStore(
@@ -145,6 +149,11 @@ export function ParentSettingsForm({
     resetChildProgress(childId);
     setPendingReset(null);
     setNotice(`Прогресс ${childName} сброшен. Можно начинать заново.`);
+  }
+
+  function handleSoundChange(enabled: boolean) {
+    setSoundPreference(enabled);
+    setAudioEnabled(enabled);
   }
 
   async function handleActivate() {
@@ -177,6 +186,7 @@ export function ParentSettingsForm({
       setActivationNotice(
         "Готово! Подписка активирована, все острова открыты.",
       );
+      playUnlock();
       router.refresh();
     } catch (error) {
       setActivationError(
@@ -251,7 +261,7 @@ export function ParentSettingsForm({
             label="Звуки в игре"
             description="Мягкие звуки правильных ответов и побед."
             checked={soundEnabled}
-            onChange={setSoundEnabled}
+            onChange={handleSoundChange}
           />
           <SettingSwitch
             label="Отчёт на почту"

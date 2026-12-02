@@ -15,6 +15,12 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import { getIslandTitle } from "@/lib/islands";
+import {
+  playClick,
+  playCorrect,
+  playVictory,
+  playWrong,
+} from "@/lib/sounds";
 import { isUuid, cn } from "@/lib/utils";
 import type { AnswerStatus } from "@/types";
 
@@ -134,6 +140,7 @@ export function BossBattle({
     "idle" | "hit" | "attack"
   >("idle");
   const dragonAnimTimer = useRef<number | null>(null);
+  const victorySoundPlayed = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -174,6 +181,7 @@ export function BossBattle({
         setBossHp(100);
         setVictoryData(null);
         setDragonAnim("idle");
+        victorySoundPlayed.current = false;
         setAlyonaMessage(
           "Я рядом! Дракон Нехочуха боится смелых.",
         );
@@ -231,6 +239,11 @@ export function BossBattle({
           origin: { x: 1 },
         });
       }, 500);
+    }
+
+    if (!victorySoundPlayed.current) {
+      victorySoundPlayed.current = true;
+      playVictory();
     }
 
     setFeedback("victory");
@@ -344,6 +357,7 @@ export function BossBattle({
     const isCorrect = numericAnswer === currentExample.result;
 
     if (isCorrect) {
+      playCorrect();
       setFeedback("correct");
       setAlyonaMessage(getCorrectMessage());
       setBossHp((value) =>
@@ -356,6 +370,7 @@ export function BossBattle({
       return;
     }
 
+    playWrong();
     setFeedback("wrong");
     setAlyonaMessage(getEncouragement());
     setBossHp((value) => Math.min(100, value + HP_RESTORE));
@@ -757,6 +772,7 @@ export function BossBattle({
               value={answer}
               onValueChange={setAnswer}
               onSubmit={handleSubmit}
+              onButtonClick={playClick}
               disabled={feedback !== "idle"}
               status={answerStatus}
               buttonLabel="⚔️ Атаковать!"

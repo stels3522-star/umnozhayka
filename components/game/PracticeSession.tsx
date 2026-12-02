@@ -14,6 +14,7 @@ import {
   getMnemonic,
   getMnemonicExample,
 } from "@/lib/mnemonics";
+import { playClick, playCorrect, playWrong } from "@/lib/sounds";
 import { isUuid } from "@/lib/utils";
 import type { AnswerStatus } from "@/types";
 
@@ -328,6 +329,7 @@ export function PracticeSession({
       }
 
       if (isCorrect) {
+        playCorrect();
         setFeedback("correct");
         setWrongAttempts(0);
         setShowHint(false);
@@ -335,6 +337,7 @@ export function PracticeSession({
           Math.min(TOTAL_EXAMPLES, value + 1),
         );
       } else {
+        playWrong();
         setWrongAttempts((value) => value + 1);
         setFeedback("wrong");
 
@@ -548,6 +551,7 @@ export function PracticeSession({
               value={answer}
               onValueChange={setAnswer}
               onSubmit={handleSubmit}
+              onButtonClick={playClick}
               disabled={submitting || feedback !== "idle"}
               status={feedback}
               buttonLabel="Ответить"

@@ -10,6 +10,8 @@ interface AnswerInputProps {
   value: string;
   onValueChange: (value: string) => void;
   onSubmit: () => void;
+  /** Необязательный звук клика по кнопке отправки. */
+  onButtonClick?: () => void;
   disabled?: boolean;
   status?: AnswerStatus;
   buttonLabel?: string;
@@ -26,6 +28,7 @@ export function AnswerInput({
   value,
   onValueChange,
   onSubmit,
+  onButtonClick,
   disabled = false,
   status = "idle",
   buttonLabel = "Проверить",
@@ -87,6 +90,7 @@ export function AnswerInput({
           type="submit"
           size="lg"
           disabled={disabled || value.length === 0}
+          onClick={onButtonClick}
           className="sm:w-auto"
         >
           {buttonLabel}

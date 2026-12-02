@@ -7,6 +7,7 @@ import { StarRating } from "@/components/game/StarRating";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import { ISLAND_MULTIPLIERS, getIslandName } from "@/lib/islands";
+import { playClick } from "@/lib/sounds";
 import {
   isIslandUnlocked,
   isSubscriptionActive,
@@ -408,6 +409,7 @@ export function IslandMap({
                   {lockedBySubscription ? (
                     <Link
                       href={paywallHref}
+                      onClick={playClick}
                       title="Оформите подписку, чтобы открыть остров"
                       aria-label={`Остров ${getIslandName(multiplier)}, ×${multiplier}: закрыт. Оформить подписку`}
                       className="block h-full rounded-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
@@ -431,6 +433,7 @@ export function IslandMap({
                   ) : (
                     <Link
                       href={`/child/${childId}/island/${multiplier}`}
+                      onClick={playClick}
                       aria-label={`Остров ${getIslandName(multiplier)}, ×${multiplier}: ${STATUS_LABELS[status].toLowerCase()}`}
                       aria-current={
                         status === "current" ? "step" : undefined

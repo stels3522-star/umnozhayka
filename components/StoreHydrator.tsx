@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { setSoundEnabled as setAudioEnabled } from "@/lib/sounds";
 import { useProgressStore } from "@/lib/store/progress-store";
 import { useSettingsStore } from "@/lib/store/settings-store";
 
@@ -13,7 +14,14 @@ let didHydrate = false;
  */
 export function StoreHydrator() {
   useEffect(() => {
-    if (didHydrate) return;
+    // Держим звуковой движок в курсе настройки из localStorage.
+    const unsubscribe = useSettingsStore.subscribe((state, previous) => {
+      if (state.soundEnabled !== previous.soundEnabled) {
+        setAudioEnabled(state.soundEnabled);
+      }
+    });
+
+    if (didHydrate) return unsubscribe;
     didHydrate = true;
 
     void Promise.allSettled([
@@ -26,7 +34,11 @@ export function StoreHydrator() {
       if (!useSettingsStore.getState().hydrated) {
         useSettingsStore.getState().setHydrated(true);
       }
+
+      setAudioEnabled(useSettingsStore.getState().soundEnabled);
     });
+
+    return unsubscribe;
   }, []);
 
   return null;
