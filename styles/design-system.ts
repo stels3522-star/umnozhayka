@@ -262,8 +262,23 @@ export const keyframes = {
   },
   shake: {
     "0%, 100%": { transform: "translateX(0)" },
-    "25%": { transform: "translateX(-5px)" },
-    "75%": { transform: "translateX(5px)" },
+    "10%, 30%, 50%, 70%, 90%": { transform: "translateX(-8px)" },
+    "20%, 40%, 60%, 80%": { transform: "translateX(8px)" },
+  },
+  hit: {
+    "0%": { transform: "scale(1)", filter: "brightness(1)" },
+    "20%": {
+      transform: "scale(0.9)",
+      filter: "brightness(2) hue-rotate(-30deg)",
+    },
+    "40%": { transform: "scale(1.05)", filter: "brightness(1.5)" },
+    "60%": { transform: "scale(0.95)", filter: "brightness(1.2)" },
+    "100%": { transform: "scale(1)", filter: "brightness(1)" },
+  },
+  attack: {
+    "0%": { transform: "scale(1) translateX(0)" },
+    "50%": { transform: "scale(1.2) translateX(20px)" },
+    "100%": { transform: "scale(1) translateX(0)" },
   },
   flash: {
     "0%": { opacity: "0.55" },
@@ -277,7 +292,9 @@ export const animations = {
   wiggle: "wiggle 500ms ease-in-out",
   "pulse-soft": "pulse-soft 3s ease-in-out infinite",
   "pulse-slow": "pulse-slow 2.5s ease-in-out infinite",
-  shake: "shake 0.5s ease-in-out",
+  shake: "shake 0.6s ease-in-out",
+  hit: "hit 0.5s ease-in-out",
+  attack: "attack 0.4s ease-in-out",
   flash: "flash 300ms ease-out forwards",
 } as const;
 

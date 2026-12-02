@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import confetti from "canvas-confetti";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   BossCharacter,
@@ -130,6 +130,10 @@ export function BossBattle({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  const [dragonAnim, setDragonAnim] = useState<
+    "idle" | "hit" | "attack"
+  >("idle");
+  const dragonAnimTimer = useRef<number | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -169,6 +173,7 @@ export function BossBattle({
         setFeedback("idle");
         setBossHp(100);
         setVictoryData(null);
+        setDragonAnim("idle");
         setAlyonaMessage(
           "Я рядом! Дракон Нехочуха боится смелых.",
         );
@@ -305,6 +310,26 @@ export function BossBattle({
     completeBattle,
   ]);
 
+  useEffect(() => {
+    return () => {
+      if (dragonAnimTimer.current !== null) {
+        window.clearTimeout(dragonAnimTimer.current);
+      }
+    };
+  }, []);
+
+  function playDragonAnimation(animation: "hit" | "attack") {
+    if (dragonAnimTimer.current !== null) {
+      window.clearTimeout(dragonAnimTimer.current);
+    }
+
+    setDragonAnim(animation);
+    dragonAnimTimer.current = window.setTimeout(() => {
+      setDragonAnim("idle");
+      dragonAnimTimer.current = null;
+    }, animation === "hit" ? 500 : 400);
+  }
+
   function handleSubmit() {
     if (!currentExample || feedback !== "idle") {
       return;
@@ -327,12 +352,14 @@ export function BossBattle({
           value - Math.ceil(100 / Math.max(1, examples.length)),
         ),
       );
+      playDragonAnimation("hit");
       return;
     }
 
     setFeedback("wrong");
     setAlyonaMessage(getEncouragement());
     setBossHp((value) => Math.min(100, value + HP_RESTORE));
+    playDragonAnimation("attack");
 
     if (canPersist) {
       void fetch("/api/boss/mistake", {
@@ -629,7 +656,11 @@ export function BossBattle({
               >
                 <BossCharacter
                   mood={bossMood}
-                  imageClassName="h-32 w-32 sm:h-36 sm:w-36"
+                  imageClassName={cn(
+                    "h-32 w-32 transition-transform motion-reduce:animate-none sm:h-36 sm:w-36",
+                    dragonAnim === "hit" && "animate-hit",
+                    dragonAnim === "attack" && "animate-attack",
+                  )}
                 />
               </div>
             </motion.div>
