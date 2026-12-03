@@ -36,7 +36,8 @@ export function AlyonaTip({
         <AlyonaCharacter
           emotion={emotion}
           size="sm"
-          className="hidden shrink-0 sm:block"
+          imageClassName="w-20 h-20"
+          className="shrink-0"
         />
         <div
           className="min-w-0 flex-1"

@@ -59,7 +59,7 @@ export function BossCharacter({
         src="/dragon.png"
         alt="Дракон"
         className={cn(
-          "w-32 h-32 object-contain mx-auto rounded-3xl",
+          "w-32 h-32 max-w-none object-contain drop-shadow-lg mx-auto",
           imageClassName,
         )}
       />

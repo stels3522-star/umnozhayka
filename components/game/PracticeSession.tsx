@@ -392,7 +392,10 @@ export function PracticeSession({
             padding="lg"
             className="mt-6 border-success/30 bg-success-soft/30 text-center"
           >
-            <BossCharacter mood="idle" className="w-40 sm:w-48" />
+            <BossCharacter
+              mood="idle"
+              imageClassName="w-48 h-48 sm:w-56 sm:h-56"
+            />
 
             <p className="mt-4 text-sm font-extrabold uppercase tracking-[0.18em] text-success-text">
               Тренировка завершена

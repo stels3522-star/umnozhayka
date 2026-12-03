@@ -407,7 +407,10 @@ export function BossBattle({
             padding="lg"
             className="overflow-hidden border-0 bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 text-center text-white shadow-2xl shadow-purple-500/30"
           >
-            <BossCharacter mood="idle" className="w-40 sm:w-48" />
+            <BossCharacter
+              mood="idle"
+              imageClassName="w-56 h-56"
+            />
             <p
               aria-busy="true"
               className="mt-4 text-lg font-bold text-white/85"
@@ -507,7 +510,7 @@ export function BossBattle({
             <Card padding="lg" className="text-center">
               <BossCharacter
                 mood="defeated"
-                className="w-40 sm:w-48"
+                imageClassName="w-56 h-56"
               />
               <h1 className="mt-4 text-h2">Дракон побеждён!</h1>
 
@@ -661,7 +664,7 @@ export function BossBattle({
                       : { scale: 1 }
               }
               transition={{ duration: 0.4 }}
-              className="shrink-0"
+              className="shrink-0 sm:flex sm:h-40 sm:w-40 sm:items-center sm:justify-center"
             >
               <div
                 className={cn(
@@ -672,7 +675,7 @@ export function BossBattle({
                 <BossCharacter
                   mood={bossMood}
                   imageClassName={cn(
-                    "h-32 w-32 transition-transform motion-reduce:animate-none sm:h-36 sm:w-36",
+                    "h-40 w-40 transition-transform motion-reduce:animate-none sm:h-56 sm:w-56",
                     dragonAnim === "hit" && "animate-hit",
                     dragonAnim === "attack" && "animate-attack",
                   )}

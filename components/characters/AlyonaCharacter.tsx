@@ -24,6 +24,8 @@ interface AlyonaCharacterProps {
   emotion?: Emotion;
   size?: keyof typeof SIZE_STYLES;
   className?: string;
+  /** Размер самого изображения, если нужен нестандартный. */
+  imageClassName?: string;
 }
 
 /**
@@ -35,6 +37,7 @@ export function AlyonaCharacter({
   emotion = "happy",
   size = "md",
   className,
+  imageClassName,
 }: AlyonaCharacterProps) {
   const reduceMotion = useReducedMotion();
 
@@ -54,8 +57,9 @@ export function AlyonaCharacter({
         src="/alyona.png"
         alt="Алёна"
         className={cn(
-          "w-16 h-16 object-contain rounded-full",
+          "w-16 h-16 max-w-none object-contain drop-shadow-lg",
           SIZE_STYLES[size],
+          imageClassName,
         )}
       />
     </motion.div>
