@@ -146,13 +146,13 @@ function IslandTile({
   return (
     <Card
       padding="none"
-      interactive={!isLocked}
       className={cn(
-        "h-full overflow-hidden",
-        isCurrent && "border-secondary ring-4 ring-secondary/40",
-        isCompleted && "border-success/40 bg-success-soft/30",
-        isAvailable && "border-primary/30 bg-primary-soft/20",
-        isLocked && "border-border/60 bg-surface-muted/70 opacity-70",
+        "h-full overflow-hidden rounded-3xl border-4 border-purple-200 bg-white shadow-xl",
+        "transition-[box-shadow,border-color] duration-base ease-out-soft",
+        !isLocked && "hover:border-purple-400 hover:shadow-2xl",
+        isCurrent && "ring-4 ring-secondary/50",
+        isCompleted && "ring-2 ring-success/40",
+        isLocked && "opacity-70",
       )}
     >
       <div
@@ -164,7 +164,7 @@ function IslandTile({
           isLocked && "border-border/60 bg-surface-muted",
         )}
       >
-        <p className="font-heading text-h2 font-bold leading-none text-ink">
+        <p className="font-display text-h2 font-bold leading-none text-ink">
           ×{multiplier}
         </p>
 
@@ -190,7 +190,7 @@ function IslandTile({
       </div>
 
       <div className="p-4">
-        <h3 className="font-heading text-lg font-bold leading-snug text-ink">
+        <h3 className="font-display text-lg font-bold leading-snug text-ink">
           Остров {getIslandName(multiplier)}
         </h3>
         <p
@@ -282,7 +282,7 @@ export function IslandMap({
     <section aria-labelledby="island-map-title" className="mt-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="island-map-title" className="text-h2">
+          <h2 id="island-map-title" className="font-display text-h2">
             Карта островов
           </h2>
           <p className="mt-1 max-w-xl text-sm text-ink-muted">
@@ -293,7 +293,7 @@ export function IslandMap({
 
         <div className="flex items-center gap-2 rounded-pill bg-secondary-soft px-4 py-2 ring-1 ring-secondary/40">
           <StarIcon className="h-5 w-5 text-secondary-active" />
-          <span className="font-heading text-lg font-extrabold text-ink">
+          <span className="font-display text-lg font-extrabold text-ink">
             {totalStars}
           </span>
           <span className="text-sm font-semibold text-ink-muted">
@@ -308,7 +308,7 @@ export function IslandMap({
           className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-card border border-secondary/50 bg-secondary-soft/70 p-4 sm:p-5"
         >
           <div>
-            <p className="font-heading text-lg font-bold text-ink">
+            <p className="font-display text-lg font-bold text-ink">
               Подписка истекла
             </p>
             <p className="mt-1 text-sm text-ink-muted">
@@ -328,7 +328,7 @@ export function IslandMap({
         </div>
       ) : null}
 
-      <div className="map-grid mt-5 rounded-card border border-border/60 bg-surface-muted/60 p-4 sm:p-6">
+      <div className="map-grid mt-5 rounded-3xl border-4 border-white/70 bg-white/50 p-4 shadow-lg sm:p-6">
         {error ? (
           <div
             role="alert"
@@ -358,7 +358,7 @@ export function IslandMap({
               <Card
                 key={multiplier}
                 padding="none"
-                className="overflow-hidden border-border/60"
+                className="overflow-hidden rounded-3xl border-4 border-purple-200 bg-white shadow-xl"
               >
                 <div className="h-[88px] animate-pulse bg-surface-muted" />
                 <div className="space-y-2 p-4">
@@ -453,8 +453,8 @@ export function IslandMap({
         )}
       </div>
 
-      <div className="mt-4 rounded-card border border-border/60 bg-surface p-4 shadow-soft">
-        <h3 className="font-heading text-lg font-bold text-ink">
+      <div className="mt-4 rounded-3xl border-4 border-purple-200 bg-white p-4 shadow-xl">
+        <h3 className="font-display text-lg font-bold text-ink">
           Как играть
         </h3>
         <ul className="mt-2 grid gap-2 text-sm text-ink-muted sm:grid-cols-3">

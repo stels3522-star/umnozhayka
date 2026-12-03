@@ -62,7 +62,7 @@ export function MultiplicationVisual({
           Смотри и считай
         </p>
         <p
-          className="mt-2 font-heading text-h1 font-extrabold text-ink"
+          className="mt-2 font-display text-h1 font-extrabold text-ink"
           aria-label={`${multiplier} умножить на ${multiplicand} равно ${result}`}
         >
           {multiplier} × {multiplicand} = {result}

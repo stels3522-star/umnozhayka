@@ -71,13 +71,12 @@ export function AnswerInput({
           aria-describedby={`${inputId}-hint`}
           placeholder="?"
           className={cn(
-            "min-h-14 w-full flex-1 rounded-control border-2 bg-surface px-4",
-            "text-center font-heading text-3xl font-extrabold tracking-[0.12em] text-ink",
-            "shadow-soft outline-none transition-[border-color,box-shadow] duration-base ease-out-soft",
-            "placeholder:text-ink-muted/40",
-            "focus:ring-4",
-            status === "idle" &&
-              "border-border focus:border-primary focus:ring-primary/20",
+            "min-h-14 w-full flex-1 rounded-2xl border-4 border-purple-300 bg-white px-4",
+            "text-center font-display text-3xl font-extrabold tracking-[0.12em] text-ink",
+            "shadow-inner outline-none transition-[border-color,box-shadow] duration-base ease-out-soft",
+            "placeholder:text-purple-300/70",
+            "focus:ring-4 focus:ring-purple-200",
+            status === "idle" && "focus:border-purple-500",
             status === "correct" &&
               "border-success focus:border-success focus:ring-success/20",
             status === "wrong" &&

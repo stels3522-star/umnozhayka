@@ -25,7 +25,7 @@ export function AppHeader({
   homeHref = "/dashboard",
 }: AppHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/85 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-white/60 bg-white/80 backdrop-blur">
       <div className="page-shell flex min-h-[72px] items-center justify-between gap-2 py-3">
         <Brand href={homeHref} />
 

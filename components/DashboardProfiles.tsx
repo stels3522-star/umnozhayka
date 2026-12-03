@@ -250,27 +250,27 @@ export function DashboardProfiles() {
               </div>
 
               <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-control bg-secondary-soft p-2.5">
-                  <p className="text-caption font-bold text-ink-muted">
+                <div className="rounded-2xl bg-gradient-to-br from-yellow-300 to-orange-400 p-2.5 shadow-md">
+                  <p className="text-caption font-bold text-white/90">
                     Звёзды
                   </p>
-                  <p className="mt-0.5 font-heading text-lg font-extrabold text-ink">
+                  <p className="mt-0.5 font-display text-lg font-extrabold text-white drop-shadow-sm">
                     {totalStars}
                   </p>
                 </div>
-                <div className="rounded-control bg-success-soft p-2.5">
-                  <p className="text-caption font-bold text-ink-muted">
+                <div className="rounded-2xl bg-gradient-to-br from-green-400 to-emerald-500 p-2.5 shadow-md">
+                  <p className="text-caption font-bold text-white/90">
                     Освоено
                   </p>
-                  <p className="mt-0.5 font-heading text-lg font-extrabold text-ink">
+                  <p className="mt-0.5 font-display text-lg font-extrabold text-white drop-shadow-sm">
                     {stats.mastered}/10
                   </p>
                 </div>
-                <div className="rounded-control bg-primary-soft p-2.5">
-                  <p className="text-caption font-bold text-ink-muted">
+                <div className="rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-500 p-2.5 shadow-md">
+                  <p className="text-caption font-bold text-white/90">
                     Точность
                   </p>
-                  <p className="mt-0.5 font-heading text-lg font-extrabold text-ink">
+                  <p className="mt-0.5 font-display text-lg font-extrabold text-white drop-shadow-sm">
                     {stats.answered > 0 ? `${stats.accuracy}%` : "—"}
                   </p>
                 </div>

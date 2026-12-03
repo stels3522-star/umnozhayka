@@ -28,7 +28,7 @@ export function AlyonaTip({
     <Card
       padding="md"
       className={cn(
-        "border-secondary/40 bg-secondary-soft/60",
+        "rounded-3xl border-4 border-purple-300 bg-gradient-to-r from-purple-100 to-pink-100 shadow-lg",
         className,
       )}
     >
@@ -45,7 +45,7 @@ export function AlyonaTip({
           <p className="text-caption font-bold uppercase tracking-[0.14em] text-primary-active">
             Алёна
           </p>
-          <h2 className="mt-1 font-heading text-lg font-bold text-ink">
+          <h2 className="mt-1 font-display text-lg font-bold text-ink">
             {title}
           </h2>
           <div className="mt-2 text-sm text-ink-muted">{children}</div>

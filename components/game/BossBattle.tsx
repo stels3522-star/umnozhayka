@@ -405,7 +405,7 @@ export function BossBattle({
         <div className="mx-auto max-w-2xl">
           <Card
             padding="lg"
-            className="overflow-hidden border-primary-active/30 bg-gradient-to-br from-primary-active via-primary to-error-active text-center text-white"
+            className="overflow-hidden border-0 bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 text-center text-white shadow-2xl shadow-purple-500/30"
           >
             <BossCharacter mood="idle" className="w-40 sm:w-48" />
             <p
@@ -460,7 +460,7 @@ export function BossBattle({
                   size="lg"
                   className="justify-center"
                 />
-                <p className="mt-3 font-heading text-2xl font-extrabold text-primary-active">
+                <p className="mt-3 font-display text-2xl font-extrabold text-primary-active">
                   +{victoryData.starsEarned} звезды!
                 </p>
                 <p className="mt-1 text-sm font-semibold text-ink-muted">
@@ -629,7 +629,7 @@ export function BossBattle({
 
         <Card
           padding="none"
-          className="relative shrink-0 overflow-hidden border-primary-active/30 bg-gradient-to-br from-primary-active via-primary to-error-active text-white shadow-lifted"
+          className="relative shrink-0 overflow-hidden border-0 bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 text-white shadow-2xl shadow-purple-500/30"
         >
           <div
             aria-hidden="true"
@@ -684,7 +684,7 @@ export function BossBattle({
               <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70 sm:text-xs">
                 Арена дракона
               </p>
-              <h1 className="mt-0.5 text-lg leading-tight text-white sm:mt-1 sm:text-xl">
+              <h1 className="mt-0.5 font-display text-lg leading-tight text-white sm:mt-1 sm:text-xl">
                 {bossTitle}
               </h1>
               <p className="mt-0.5 truncate text-[11px] font-semibold text-white/70 sm:text-sm">
@@ -749,7 +749,7 @@ export function BossBattle({
                 Атакуй дракона!
               </p>
               <p
-                className="mt-1 font-heading text-5xl font-extrabold leading-none text-ink sm:mt-1.5"
+                className="mt-1 font-display text-5xl font-extrabold leading-none text-ink sm:mt-1.5"
                 aria-label={`${multiplier} умножить на ${currentExample.multiplicand}`}
               >
                 {multiplier} × {currentExample.multiplicand} = ?

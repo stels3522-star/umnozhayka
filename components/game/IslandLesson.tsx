@@ -213,7 +213,7 @@ export function IslandLesson({
               <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-primary-active">
                 Изучение умножения
               </p>
-              <h1 className="mt-2 text-h1">
+              <h1 className="mt-2 font-display text-h1">
                 Остров {islandTitle} — Урок {currentExample}
               </h1>
               <p className="mt-2 max-w-xl text-lg text-ink-muted">
@@ -222,7 +222,7 @@ export function IslandLesson({
               </p>
             </div>
 
-            <span className="inline-flex items-center rounded-control bg-surface px-4 py-3 font-heading text-h2 font-extrabold text-primary-active shadow-soft">
+            <span className="inline-flex items-center rounded-control bg-surface px-4 py-3 font-display text-h2 font-extrabold text-primary-active shadow-soft">
               ×{multiplier}
             </span>
           </div>

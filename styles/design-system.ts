@@ -239,9 +239,17 @@ export const motion = {
 } as const;
 
 export const keyframes = {
+  gradient: {
+    "0%, 100%": { backgroundPosition: "0% 50%" },
+    "50%": { backgroundPosition: "100% 50%" },
+  },
   float: {
-    "0%, 100%": { transform: "translateY(0)" },
-    "50%": { transform: "translateY(-10px)" },
+    "0%, 100%": { transform: "translateY(0) rotate(0deg)" },
+    "50%": { transform: "translateY(-20px) rotate(180deg)" },
+  },
+  drift: {
+    "0%": { transform: "translateX(-100px)" },
+    "100%": { transform: "translateX(calc(100vw + 100px))" },
   },
   "pop-in": {
     "0%": { opacity: "0", transform: "scale(0.92)" },
@@ -287,7 +295,9 @@ export const keyframes = {
 } as const;
 
 export const animations = {
-  float: "float 6s ease-in-out infinite",
+  gradient: "gradient 15s ease infinite",
+  float: "float 8s ease-in-out infinite",
+  drift: "drift 30s linear infinite",
   "pop-in": "pop-in 400ms cubic-bezier(0.22, 1, 0.36, 1) both",
   wiggle: "wiggle 500ms ease-in-out",
   "pulse-soft": "pulse-soft 3s ease-in-out infinite",

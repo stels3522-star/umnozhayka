@@ -25,7 +25,7 @@
   }
 
   body {
-    @apply min-h-screen bg-background bg-page-glow bg-fixed font-sans text-body text-ink antialiased;
+    @apply min-h-screen bg-transparent font-sans text-body text-ink antialiased;
     overflow-x: hidden;
   }
 
@@ -97,7 +97,7 @@
 
   /* Крупные цифры в примерах: минимум 48px на мобильных. */
   .math-expression {
-    @apply font-heading font-extrabold text-ink;
+    @apply font-display font-extrabold text-ink;
     font-size: clamp(3rem, 8vw, 4.5rem);
     line-height: 1;
     font-variant-numeric: tabular-nums;
@@ -105,7 +105,7 @@
   }
 
   .math-digit {
-    @apply inline-flex items-center justify-center font-heading font-extrabold text-ink;
+    @apply inline-flex items-center justify-center font-display font-extrabold text-ink;
     min-width: 1.2em;
     font-size: clamp(3rem, 8vw, 4.5rem);
     line-height: 1;

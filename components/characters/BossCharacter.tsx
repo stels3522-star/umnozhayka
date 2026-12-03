@@ -56,7 +56,7 @@ export function BossCharacter({
       }
     >
       <img
-        src="/dragon.jpg"
+        src="/dragon.png"
         alt="Дракон"
         className={cn(
           "w-32 h-32 object-contain mx-auto rounded-3xl",

@@ -397,7 +397,7 @@ export function PracticeSession({
             <p className="mt-4 text-sm font-extrabold uppercase tracking-[0.18em] text-success-text">
               Тренировка завершена
             </p>
-            <h1 className="mt-2 text-h1">
+            <h1 className="mt-2 font-display text-h1">
               Отлично! Ты готов к битве!
             </h1>
             <p className="mt-3 text-lg text-ink-muted">
@@ -499,7 +499,7 @@ export function PracticeSession({
           <p className="text-sm font-bold text-ink-muted">
             Остров {islandTitle}
           </p>
-          <h1 className="mt-1 text-h1">Тренировка</h1>
+          <h1 className="mt-1 font-display text-h1">Тренировка</h1>
           <p className="mt-2 text-lg text-ink-muted">
             Реши примеры в удобном темпе. Таймера нет — можно
             подумать столько, сколько нужно.
@@ -539,7 +539,7 @@ export function PracticeSession({
               Сколько получится?
             </p>
             <p
-              className="mt-3 font-heading text-math font-extrabold text-ink"
+              className="mt-3 font-display text-math font-extrabold text-ink"
               aria-label={`${multiplier} умножить на ${currentExample.multiplicand}`}
             >
               {multiplier} × {currentExample.multiplicand} = ?

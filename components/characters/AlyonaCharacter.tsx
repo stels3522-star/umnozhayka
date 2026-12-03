@@ -51,7 +51,7 @@ export function AlyonaCharacter({
       }
     >
       <img
-        src="/alyona.jpg"
+        src="/alyona.png"
         alt="Алёна"
         className={cn(
           "w-16 h-16 object-contain rounded-full",

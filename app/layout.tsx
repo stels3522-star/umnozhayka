@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Comfortaa, Nunito } from "next/font/google";
 import type { ReactNode } from "react";
 
+import AnimatedBackground from "@/components/AnimatedBackground";
 import InstallPrompt from "@/components/InstallPrompt";
 import { MotionProvider } from "@/components/MotionProvider";
 import { StoreHydrator } from "@/components/StoreHydrator";
@@ -90,6 +91,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <AnimatedBackground />
         <MotionProvider>
           <StoreHydrator />
           {children}
