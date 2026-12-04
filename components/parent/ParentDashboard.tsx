@@ -5,10 +5,12 @@ import Link from "next/link";
 import { StarRating } from "@/components/game/StarRating";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
-import { CHILDREN } from "@/lib/children";
+import {
+  toChildProfile,
+  type ChildSummary,
+} from "@/lib/children";
 import { YEARLY_PLAN } from "@/lib/plans";
 import { useProgressStore } from "@/lib/store";
-import { isSupabaseConfigured } from "@/lib/supabase";
 import {
   MULTIPLIERS,
   cn,
@@ -149,10 +151,21 @@ function ChildProgressCard({ child }: { child: ChildProfile }) {
   );
 }
 
-export function ParentDashboard() {
-  const children = useProgressStore((state) => state.children);
-  const overall = getOverallStats(children);
-  const configured = isSupabaseConfigured();
+interface ParentDashboardProps {
+  initialChildren: ChildSummary[];
+}
+
+export function ParentDashboard({
+  initialChildren,
+}: ParentDashboardProps) {
+  const progressByChild = useProgressStore((state) => state.children);
+  const childrenProgress = Object.fromEntries(
+    initialChildren.map((child) => [
+      child.id,
+      progressByChild[child.id] ?? createEmptyChildProgress(child.id),
+    ]),
+  );
+  const overall = getOverallStats(childrenProgress);
 
   return (
     <div>
@@ -184,7 +197,7 @@ export function ParentDashboard() {
         />
         <StatTile
           label="Освоено"
-          value={`${overall.mastered}/${CHILDREN.length * 10}`}
+          value={`${overall.mastered}/${initialChildren.length * 10}`}
           hint="Островов с тремя звёздами"
           tone="success"
         />
@@ -237,16 +250,38 @@ export function ParentDashboard() {
         </p>
 
         <div className="mt-5 space-y-5">
-          {CHILDREN.map((child) => (
-            <ChildProgressCard key={child.id} child={child} />
+          {initialChildren.map((child, index) => (
+            <ChildProgressCard
+              key={child.id}
+              child={toChildProfile(child, index)}
+            />
           ))}
+
+          {initialChildren.length === 0 ? (
+            <Card className="border-dashed border-primary/30 bg-primary-soft/40 text-center">
+              <p className="font-heading text-xl font-bold text-ink">
+                Пока нет профилей детей
+              </p>
+              <p className="mt-2 text-sm text-ink-muted">
+                Добавьте первый профиль, чтобы видеть прогресс ребёнка.
+              </p>
+              <Link
+                href="/onboarding"
+                className={buttonVariants({
+                  variant: "secondary",
+                  className: "mt-5",
+                })}
+              >
+                Добавить ребёнка
+              </Link>
+            </Card>
+          ) : null}
         </div>
       </section>
 
       <p className="mt-8 rounded-control border border-border/70 bg-surface-muted/60 p-4 text-sm text-ink-muted">
-        {configured
-          ? "Supabase подключён: аккаунты и профили можно синхронизировать с облаком."
-          : "Демо-режим: прогресс и настройки хранятся в этом браузере. Подключите Supabase в .env.local, чтобы включить аккаунты."}
+        Прогресс и настройки хранятся в этом браузере, профили
+        детей — в базе приложения.
       </p>
     </div>
   );

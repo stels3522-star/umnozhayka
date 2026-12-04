@@ -11,7 +11,7 @@
 - **TailwindCSS** с дизайн-системой из `styles/design-system.ts`
 - **Framer Motion** — мягкие анимации и персонажи
 - **Zustand** + `persist` — прогресс и настройки в `localStorage`
-- **Supabase** — готовый клиент для аккаунтов и облачной синхронизации
+- **Prisma + PostgreSQL** — родители и профили детей
 
 ## Быстрый старт
 
@@ -25,27 +25,23 @@ npm run dev
 
 Откройте [http://localhost:3000](http://localhost:3000).
 
-### Демо-режим
+### Аккаунты и данные
 
-Без переменных Supabase приложение полностью работоспособно:
+- Родитель регистрируется по имени и email — без пароля.
+- Вход выполняется по email; после входа в httpOnly-cookie `parentId`
+  сохраняется id родителя на 30 дней.
+- Профили детей хранятся в PostgreSQL через Prisma. У одного родителя
+  может быть до трёх профилей.
+- Новому родителю автоматически выдаётся trial на 3 дня.
+- Прогресс и настройки сохраняются в браузере через Zustand `persist`.
 
-- вход и регистрация принимают любые корректные данные и ведут в дашборд;
-- профили детей (`Мия` и `Тимур`) заданы в `lib/children.ts`;
-- прогресс и настройки сохраняются в браузере через Zustand `persist`.
-
-Чтобы включить реальную авторизацию:
-
-1. Создайте проект на [supabase.com](https://supabase.com).
-2. Скопируйте значения из **Project Settings → API**.
-3. Заполните `.env.local`:
+Для работы базы заполните в `.env.local`:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+DATABASE_URL=postgresql://user:password@localhost:5432/umnozhayka
 ```
 
-Клиент создаётся лениво в `lib/supabase/client.ts`, поэтому билд не
-падает без ключей.
+Схема применяется командой `npx prisma db push`.
 
 ## Скрипты
 
@@ -55,6 +51,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 | `npm run build`     | production-сборка                   |
 | `npm run start`     | запуск собранного приложения        |
 | `npm run typecheck` | проверка типов без генерации файлов |
+| `node --env-file=.env.local scripts/cleanup-demo.ts` | удаление демо-родителей и профилей `Мия`/`Тимур` |
 
 ## Правила игры
 
@@ -83,10 +80,15 @@ app/
     child/[id]/page.tsx      карта островов
     child/[id]/learn/[multiplier]/page.tsx
     child/[id]/battle/[multiplier]/page.tsx
+  onboarding/page.tsx        создание первых профилей детей
   parent/
     layout.tsx
     page.tsx                 прогресс семьи
     settings/page.tsx        цель, звуки, тариф, сброс прогресса
+  api/
+    auth/register/route.ts   регистрация родителя по email
+    auth/login/route.ts      вход родителя по email
+    children/create/route.ts создание ребёнка (до трёх)
 components/
   ui/                        Button, Card, Input
   game/                      карта, урок, битва, карточки, кольцо прогресса
@@ -95,11 +97,14 @@ components/
   parent/                    родительский дашборд и настройки
   landing/                   анимированный герой лендинга
 lib/
-  supabase/                  ленивый браузерный клиент
   utils/                     генерация примеров, проверка, прогресс, cn
   store/                     Zustand-сторы прогресса и настроек
-  children.ts                демо-профили
+  parent-auth.ts             чтение и установка cookie родителя
+  children.ts                типы и преобразование профилей детей
+  children-server.ts         загрузка имени ребёнка для игровых страниц
   plans.ts                   тарифы семьи
+scripts/
+  cleanup-demo.ts            удаление демо-родителей и профилей
 types/index.ts               общие типы
 styles/
   design-system.ts           единый источник токенов
@@ -118,7 +123,7 @@ JS-токены и Tailwind-классы не расходятся.
 
 ## Что можно добавить дальше
 
-- Таблицы `children`, `progress`, `battles` в Supabase и синхронизацию сторов.
+- Синхронизацию локального прогресса с таблицами `progress` и `sessions`.
 - Middleware для защиты `/parent` и `/dashboard`.
 - Генерацию примеров с учётом частых ошибок ребёнка.
 - Push-напоминания о ежедневной цели.

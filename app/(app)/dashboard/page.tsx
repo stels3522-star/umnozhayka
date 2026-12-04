@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { AppHeader } from "@/components/AppHeader";
 import { DashboardProfiles } from "@/components/DashboardProfiles";
+import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
+import { serializeChild } from "@/lib/children";
+import { getParentIdFromCookies } from "@/lib/parent-auth";
+import { prisma } from "@/lib/prisma";
+import { isUuid } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Профили детей",
@@ -11,7 +19,38 @@ export const metadata: Metadata = {
     "Выберите профиль ребёнка и продолжите путешествие по островам умножения.",
 };
 
-export default function DashboardPage() {
+const CHILD_SELECT = {
+  id: true,
+  name: true,
+  age: true,
+  grade: true,
+  avatarKey: true,
+  totalStars: true,
+  currentMultiplier: true,
+  createdAt: true,
+} as const;
+
+export default async function DashboardPage() {
+  const parentId = await getParentIdFromCookies();
+
+  const parent =
+    parentId && isUuid(parentId)
+      ? await prisma.parent.findUnique({
+          where: { id: parentId },
+          select: {
+            id: true,
+            children: {
+              orderBy: { createdAt: "asc" },
+              select: CHILD_SELECT,
+            },
+          },
+        })
+      : null;
+
+  if (parent && parent.children.length === 0) {
+    redirect("/onboarding");
+  }
+
   return (
     <>
       <AppHeader active="dashboard" />
@@ -28,24 +67,46 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <DashboardProfiles />
+        {parent ? (
+          <DashboardProfiles
+            childProfiles={parent.children.map(serializeChild)}
+          />
+        ) : (
+          <Card className="mt-8 border-dashed border-primary/30 bg-primary-soft/40 text-center">
+            <p className="font-heading text-xl font-bold text-ink">
+              Войдите, чтобы увидеть профили детей
+            </p>
+            <p className="mt-2 text-sm text-ink-muted">
+              После входа здесь появятся профили ваших детей и их
+              прогресс.
+            </p>
+            <Link
+              href="/login"
+              className={buttonVariants({
+                className: "mt-5",
+              })}
+            >
+              Войти
+            </Link>
+          </Card>
+        )}
 
         <div className="mt-10 rounded-card border border-dashed border-primary/30 bg-primary-soft/40 p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
           <div>
             <h2 className="text-h3">Нужен новый профиль?</h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Профили детей и подписку настраивает родитель в
-              своём кабинете.
+              Добавьте до трёх профилей детей — у каждого будет
+              свой прогресс.
             </p>
           </div>
           <Link
-            href="/parent/settings"
+            href="/onboarding"
             className={buttonVariants({
               variant: "secondary",
               className: "mt-4 sm:mt-0",
             })}
           >
-            В родительский кабинет
+            Добавить ребёнка
           </Link>
         </div>
       </main>

@@ -12,7 +12,6 @@ import { StarRating } from "@/components/game/StarRating";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
-import { getChildById } from "@/lib/children";
 import {
   getMnemonic,
   getMnemonicExample,
@@ -28,6 +27,7 @@ import type { AnswerStatus } from "@/types";
 
 interface LearnSessionProps {
   childId: string;
+  childName: string;
   multiplier: number;
 }
 
@@ -39,10 +39,10 @@ type Phase = "playing" | "finished";
  */
 export function LearnSession({
   childId,
+  childName,
   multiplier,
 }: LearnSessionProps) {
   const reduceMotion = useReducedMotion();
-  const child = getChildById(childId);
   const recordAnswer = useProgressStore(
     (state) => state.recordAnswer,
   );
@@ -174,7 +174,7 @@ export function LearnSession({
             />
 
             <p className="mt-4 text-lg text-ink-muted">
-              {child.name}, верно с первой попытки:{" "}
+              {childName}, верно с первой попытки:{" "}
               <span className="font-extrabold text-ink">
                 {firstTryCorrect} из {total}
               </span>
@@ -231,7 +231,7 @@ export function LearnSession({
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-bold text-ink-muted">
-            {child.name} тренирует множитель
+            {childName} тренирует множитель
           </p>
           <h1 className="mt-1 text-h1">Остров ×{multiplier}</h1>
         </div>

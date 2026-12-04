@@ -4,20 +4,31 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { Button } from "@/components/ui/Button";
+import { GameButton } from "@/components/GameButton";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
-import {
-  getSupabaseClient,
-  isSupabaseConfigured,
-} from "@/lib/supabase";
+
+interface ApiErrorBody {
+  error?: unknown;
+}
+
+function readErrorMessage(data: unknown): string | null {
+  if (
+    data &&
+    typeof data === "object" &&
+    "error" in data &&
+    typeof (data as ApiErrorBody).error === "string"
+  ) {
+    return (data as ApiErrorBody).error as string;
+  }
+
+  return null;
+}
 
 export function LoginForm() {
   const router = useRouter();
-  const configured = isSupabaseConfigured();
 
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -30,29 +41,22 @@ export function LoginForm() {
       return;
     }
 
-    if (password.length < 6) {
-      setError("Пароль должен быть не короче 6 символов.");
-      return;
-    }
-
     setLoading(true);
 
     try {
-      const supabase = getSupabaseClient();
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
+      });
 
-      if (supabase) {
-        const { error: authError } =
-          await supabase.auth.signInWithPassword({
-            email,
-            password,
-          });
-
-        if (authError) {
-          setError(
-            "Не получилось войти. Проверьте email и пароль.",
-          );
-          return;
-        }
+      if (!response.ok) {
+        const data: unknown = await response.json().catch(() => null);
+        setError(
+          readErrorMessage(data) ??
+            "Не получилось войти. Попробуйте ещё раз.",
+        );
+        return;
       }
 
       router.push("/dashboard");
@@ -75,14 +79,6 @@ export function LoginForm() {
         семьи.
       </p>
 
-      {!configured ? (
-        <div className="mt-5 rounded-control border border-secondary/50 bg-secondary-soft p-4 text-sm text-ink">
-          <span className="font-extrabold">Демо-режим.</span>{" "}
-          Supabase не подключён, поэтому можно войти с любыми
-          данными или сразу продолжить без входа.
-        </div>
-      ) : null}
-
       <form
         className="mt-6 space-y-5"
         onSubmit={handleSubmit}
@@ -94,18 +90,9 @@ export function LoginForm() {
           label="Email"
           autoComplete="email"
           placeholder="parent@example.com"
+          hint="Пароль не нужен — вход по email."
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-        />
-
-        <Input
-          id="login-password"
-          type="password"
-          label="Пароль"
-          autoComplete="current-password"
-          placeholder="Минимум 6 символов"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
         />
 
         {error ? (
@@ -117,30 +104,15 @@ export function LoginForm() {
           </p>
         ) : null}
 
-        <Button
+        <GameButton
           type="submit"
           size="lg"
           fullWidth
           loading={loading}
         >
           Войти
-        </Button>
+        </GameButton>
       </form>
-
-      <div className="my-5 flex items-center gap-3 text-caption font-semibold text-ink-muted">
-        <span aria-hidden="true" className="h-px flex-1 bg-border" />
-        или
-        <span aria-hidden="true" className="h-px flex-1 bg-border" />
-      </div>
-
-      <Button
-        type="button"
-        variant="secondary"
-        fullWidth
-        onClick={() => router.push("/dashboard")}
-      >
-        Продолжить в демо-режиме
-      </Button>
 
       <p className="mt-6 text-center text-sm text-ink-muted">
         Ещё нет аккаунта?{" "}

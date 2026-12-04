@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     const { childId, multiplier, exampleResult, isCorrect } =
       rawBody as SaveProgressBody
 
-    // Демо-ссылки вида /child/mia не являются UUID из БД.
+    // Не-UUID идентификатор не может быть id ребёнка в PostgreSQL.
     if (typeof childId !== 'string' || !isUuid(childId)) {
       return NextResponse.json(
         { error: 'Invalid child id' },

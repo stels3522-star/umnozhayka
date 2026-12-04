@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { AppHeader } from "@/components/AppHeader";
 import { BattleSession } from "@/components/game/BattleSession";
-import { getChildById } from "@/lib/children";
+import { getChildDisplay } from "@/lib/children-server";
 import { requireIslandAccess } from "@/lib/subscription-access";
 import { isValidMultiplier } from "@/lib/utils";
 
@@ -17,7 +17,7 @@ export async function generateMetadata({
   params,
 }: BattlePageProps): Promise<Metadata> {
   const { id, multiplier } = await params;
-  const child = getChildById(id);
+  const child = await getChildDisplay(id);
 
   return {
     title: `Битва ×${multiplier} — ${child.name}`,
@@ -37,13 +37,14 @@ export default async function BattlePage({
 
   await requireIslandAccess(id, numericMultiplier);
 
-  const child = getChildById(id);
+  const child = await getChildDisplay(id);
 
   return (
     <>
       <AppHeader active="dashboard" />
       <BattleSession
         childId={child.id}
+        childName={child.name}
         multiplier={numericMultiplier}
       />
     </>

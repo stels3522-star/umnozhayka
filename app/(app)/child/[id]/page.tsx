@@ -4,7 +4,6 @@ import { cache } from "react";
 
 import { AppHeader } from "@/components/AppHeader";
 import { ChildWorldMap } from "@/components/game/ChildWorldMap";
-import { getChildById } from "@/lib/children";
 import { prisma } from "@/lib/prisma";
 import type { SubscriptionInfo } from "@/lib/subscription";
 import { isUuid } from "@/lib/utils";
@@ -20,7 +19,6 @@ interface ChildSummary {
   name: string;
   currentMultiplier: number;
   totalStars: number;
-  /** null — демо-профиль без родителя и без ограничений подписки. */
   subscription: SubscriptionInfo | null;
 }
 
@@ -30,17 +28,8 @@ interface ChildSummary {
  */
 const getChildSummary = cache(
   async (id: string): Promise<ChildSummary> => {
-    // Старые демо-ссылки (/child/mia) не являются UUID из PostgreSQL.
     if (!isUuid(id)) {
-      const demoChild = getChildById(id);
-
-      return {
-        id: demoChild.id,
-        name: demoChild.name,
-        currentMultiplier: 2,
-        totalStars: 0,
-        subscription: null,
-      };
+      notFound();
     }
 
     const child = await prisma.child.findUnique({

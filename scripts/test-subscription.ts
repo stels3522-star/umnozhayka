@@ -9,15 +9,16 @@ import {
 /**
  * Интеграционный тест подписки.
  *
- * Меняет статус родителя test@demo.ru в БД и проверяет реальный доступ
- * к страницам островов ×2–×9 на запущенном сервере.
+ * Меняет статус родителя из TEST_PARENT_EMAIL (или первого родителя
+ * с детьми) и проверяет реальный доступ к страницам островов ×2–×9
+ * на запущенном сервере.
  *
  * Запуск:
  *   node --env-file=.env.local scripts/test-subscription.ts
  */
 
 const ISLANDS = [2, 3, 4, 5, 6, 7, 8, 9] as const;
-const PARENT_EMAIL = "test@demo.ru";
+const PARENT_EMAIL = process.env.TEST_PARENT_EMAIL;
 const BASE_URL = process.env.TEST_BASE_URL ?? "http://127.0.0.1:3000";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -151,30 +152,46 @@ function isRedirectToPaywall(check: IslandCheck): boolean {
 }
 
 async function main(): Promise<void> {
-  const parent = await prisma.parent.findUnique({
-    where: { email: PARENT_EMAIL },
-    select: {
-      id: true,
-      children: {
-        select: { id: true, name: true },
+  const parent = PARENT_EMAIL
+    ? await prisma.parent.findUnique({
+        where: { email: PARENT_EMAIL },
+        select: {
+          id: true,
+          email: true,
+          children: {
+            select: { id: true, name: true },
+            orderBy: { createdAt: "asc" },
+          },
+        },
+      })
+    : await prisma.parent.findFirst({
+        where: { children: { some: {} } },
         orderBy: { createdAt: "asc" },
-      },
-    },
-  });
+        select: {
+          id: true,
+          email: true,
+          children: {
+            select: { id: true, name: true },
+            orderBy: { createdAt: "asc" },
+          },
+        },
+      });
 
   if (!parent) {
-    throw new Error(`Родитель ${PARENT_EMAIL} не найден в БД.`);
+    throw new Error(
+      PARENT_EMAIL
+        ? `Родитель ${PARENT_EMAIL} не найден в БД.`
+        : "В БД нет родителей с детьми.",
+    );
   }
 
-  const child =
-    parent.children.find((item) => item.name === "Тимур") ??
-    parent.children[0];
+  const child = parent.children[0];
 
   if (!child) {
-    throw new Error(`У родителя ${PARENT_EMAIL} нет детей.`);
+    throw new Error(`У родителя ${parent.email} нет детей.`);
   }
 
-  console.log(`Родитель: ${PARENT_EMAIL} (${parent.id})`);
+  console.log(`Родитель: ${parent.email} (${parent.id})`);
   console.log(`Ребёнок:  ${child.name} (${child.id})`);
   console.log(`Сервер:   ${BASE_URL}`);
   console.log("");

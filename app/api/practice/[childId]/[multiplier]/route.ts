@@ -69,7 +69,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
       (_, index) => multiplier * (index + 1),
     )
 
-    // Демо-ссылки вида /child/mia не являются UUID из БД.
+    // Не-UUID идентификатор не может быть id ребёнка в PostgreSQL.
     if (!isUuid(childId)) {
       return NextResponse.json({
         readyForBoss: false,

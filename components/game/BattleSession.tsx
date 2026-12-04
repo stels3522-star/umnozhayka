@@ -11,7 +11,6 @@ import { StarRating } from "@/components/game/StarRating";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
-import { getChildById } from "@/lib/children";
 import { useProgressStore } from "@/lib/store";
 import {
   BOSS_HP,
@@ -26,6 +25,7 @@ import type { AnswerStatus } from "@/types";
 
 interface BattleSessionProps {
   childId: string;
+  childName: string;
   multiplier: number;
 }
 
@@ -38,10 +38,10 @@ type BossMood = "idle" | "hit" | "defeated";
  */
 export function BattleSession({
   childId,
+  childName,
   multiplier,
 }: BattleSessionProps) {
   const reduceMotion = useReducedMotion();
-  const child = getChildById(childId);
   const finishBattle = useProgressStore(
     (state) => state.finishBattle,
   );
@@ -279,7 +279,7 @@ export function BattleSession({
       <div className="mt-6">
         <h1 className="text-h1">Битва с драконом</h1>
         <p className="mt-2 max-w-2xl text-lg text-ink-muted">
-          {child.name}, помоги Алёне победить Нехочуху: восемь
+          {childName}, помоги Алёне победить Нехочуху: восемь
           верных ответов — и остров свободен.
         </p>
       </div>

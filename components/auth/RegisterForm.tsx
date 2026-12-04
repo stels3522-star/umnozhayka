@@ -4,22 +4,32 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { Button } from "@/components/ui/Button";
+import { GameButton } from "@/components/GameButton";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
-import {
-  getSupabaseClient,
-  isSupabaseConfigured,
-} from "@/lib/supabase";
+
+interface ApiErrorBody {
+  error?: unknown;
+}
+
+function readErrorMessage(data: unknown): string | null {
+  if (
+    data &&
+    typeof data === "object" &&
+    "error" in data &&
+    typeof (data as ApiErrorBody).error === "string"
+  ) {
+    return (data as ApiErrorBody).error as string;
+  }
+
+  return null;
+}
 
 export function RegisterForm() {
   const router = useRouter();
-  const configured = isSupabaseConfigured();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -37,39 +47,25 @@ export function RegisterForm() {
       return;
     }
 
-    if (password.length < 6) {
-      setError("Пароль должен быть не короче 6 символов.");
-      return;
-    }
-
-    if (!consent) {
-      setError("Подтвердите согласие на обработку данных.");
-      return;
-    }
-
     setLoading(true);
 
     try {
-      const supabase = getSupabaseClient();
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.trim(), email: email.trim() }),
+      });
 
-      if (supabase) {
-        const { error: authError } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { display_name: name.trim() },
-          },
-        });
-
-        if (authError) {
-          setError(
-            "Не получилось создать аккаунт. Проверьте данные и попробуйте ещё раз.",
-          );
-          return;
-        }
+      if (!response.ok) {
+        const data: unknown = await response.json().catch(() => null);
+        setError(
+          readErrorMessage(data) ??
+            "Не получилось создать аккаунт. Попробуйте ещё раз.",
+        );
+        return;
       }
 
-      router.push("/dashboard");
+      router.push("/onboarding");
       router.refresh();
     } catch {
       setError("Что-то пошло не так. Попробуйте ещё раз.");
@@ -88,14 +84,6 @@ export function RegisterForm() {
         Один аккаунт для родителей: профили детей, прогресс и
         отчёты — в одном месте.
       </p>
-
-      {!configured ? (
-        <div className="mt-5 rounded-control border border-secondary/50 bg-secondary-soft p-4 text-sm text-ink">
-          <span className="font-extrabold">Демо-режим.</span>{" "}
-          Supabase не подключён, поэтому аккаунт создаётся только
-          на этом устройстве.
-        </div>
-      ) : null}
 
       <form
         className="mt-6 space-y-5"
@@ -118,33 +106,10 @@ export function RegisterForm() {
           label="Email"
           autoComplete="email"
           placeholder="parent@example.com"
+          hint="Пароль не нужен: входить будем по этому email."
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-
-        <Input
-          id="register-password"
-          type="password"
-          label="Пароль"
-          autoComplete="new-password"
-          placeholder="Минимум 6 символов"
-          hint="Пароль понадобится для входа в родительский кабинет."
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-
-        <label className="flex items-start gap-3 text-sm text-ink-muted">
-          <input
-            type="checkbox"
-            checked={consent}
-            onChange={(event) => setConsent(event.target.checked)}
-            className="mt-1 h-5 w-5 shrink-0 rounded accent-primary"
-          />
-          <span>
-            Согласен на обработку данных и хранение прогресса
-            ребёнка.
-          </span>
-        </label>
 
         {error ? (
           <p
@@ -155,14 +120,14 @@ export function RegisterForm() {
           </p>
         ) : null}
 
-        <Button
+        <GameButton
           type="submit"
           size="lg"
           fullWidth
           loading={loading}
         >
           Создать аккаунт
-        </Button>
+        </GameButton>
       </form>
 
       <p className="mt-6 text-center text-sm text-ink-muted">

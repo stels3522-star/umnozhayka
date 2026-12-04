@@ -3,7 +3,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-import { CHILDREN } from "@/lib/children";
 import {
   calculateStars,
   createEmptyChildProgress,
@@ -31,12 +30,7 @@ interface ProgressState {
 }
 
 function createInitialChildren(): Record<string, ChildProgress> {
-  return Object.fromEntries(
-    CHILDREN.map((child) => [
-      child.id,
-      createEmptyChildProgress(child.id),
-    ]),
-  );
+  return {};
 }
 
 function recalculateTotalStars(
@@ -50,7 +44,7 @@ function recalculateTotalStars(
 
 /**
  * Прогресс хранится в localStorage через Zustand persist.
- * Позже сюда можно добавить синхронизацию с Supabase.
+ * Позже сюда можно добавить синхронизацию с сервером.
  */
 export const useProgressStore = create<ProgressState>()(
   persist(

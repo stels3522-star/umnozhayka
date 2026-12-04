@@ -281,7 +281,7 @@ export default function HomePage() {
             <div className="mt-5 space-y-4">
               <div className="rounded-control bg-surface p-4 shadow-soft">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="font-extrabold text-ink">Мия</p>
+                  <p className="font-extrabold text-ink">Ребёнок 1</p>
                   <p className="text-sm font-bold text-ink-muted">
                     ★ 18
                   </p>
@@ -296,7 +296,7 @@ export default function HomePage() {
 
               <div className="rounded-control bg-surface p-4 shadow-soft">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="font-extrabold text-ink">Тимур</p>
+                  <p className="font-extrabold text-ink">Ребёнок 2</p>
                   <p className="text-sm font-bold text-ink-muted">
                     ★ 12
                   </p>

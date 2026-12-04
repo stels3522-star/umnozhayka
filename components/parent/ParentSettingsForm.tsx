@@ -8,7 +8,7 @@ import { GameButton } from "@/components/GameButton";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
-import { CHILDREN } from "@/lib/children";
+import type { ChildSummary } from "@/lib/children";
 import { YEARLY_PLAN } from "@/lib/plans";
 import {
   playUnlock,
@@ -19,7 +19,6 @@ import {
   isSubscriptionActive,
   type SubscriptionInfo,
 } from "@/lib/subscription";
-import { isSupabaseConfigured } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 const GOAL_OPTIONS = [10, 15, 20, 30] as const;
@@ -76,6 +75,7 @@ function SettingSwitch({
 
 interface ParentSettingsFormProps {
   subscription: SubscriptionInfo | null;
+  initialChildren: ChildSummary[];
 }
 
 function getSubscriptionStatus(subscription: SubscriptionInfo | null): {
@@ -115,6 +115,7 @@ function getSubscriptionStatus(subscription: SubscriptionInfo | null): {
 
 export function ParentSettingsForm({
   subscription,
+  initialChildren,
 }: ParentSettingsFormProps) {
   const router = useRouter();
   const dailyGoalMinutes = useSettingsStore(
@@ -142,7 +143,6 @@ export function ParentSettingsForm({
   const [activating, setActivating] = useState(false);
   const [activationNotice, setActivationNotice] = useState("");
   const [activationError, setActivationError] = useState("");
-  const configured = isSupabaseConfigured();
   const status = getSubscriptionStatus(subscription);
 
   function handleReset(childId: string, childName: string) {
@@ -366,13 +366,12 @@ export function ParentSettingsForm({
       <Card padding="lg" className="mt-8">
         <h2 className="text-h3">Данные и прогресс</h2>
         <p className="mt-1 text-sm text-ink-muted">
-          {configured
-            ? "Supabase подключён. Аккаунты и профили можно синхронизировать с облаком."
-            : "Демо-режим: данные хранятся в localStorage браузера. Подключите Supabase в .env.local, чтобы включить аккаунты."}
+          Прогресс и настройки хранятся в этом браузере, профили
+          детей — в базе приложения.
         </p>
 
         <div className="mt-5 space-y-3">
-          {CHILDREN.map((child) => (
+          {initialChildren.map((child) => (
             <div
               key={child.id}
               className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-border/70 bg-surface-muted/60 p-4"
@@ -411,6 +410,13 @@ export function ParentSettingsForm({
               )}
             </div>
           ))}
+
+          {initialChildren.length === 0 ? (
+            <p className="rounded-control border border-dashed border-border bg-surface-muted/40 p-4 text-sm text-ink-muted">
+              Профилей детей пока нет. Добавьте их на странице
+              онбординга.
+            </p>
+          ) : null}
         </div>
 
         <p

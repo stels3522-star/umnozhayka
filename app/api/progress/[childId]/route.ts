@@ -11,7 +11,7 @@ export async function GET(request: Request, { params }: RouteContext) {
   try {
     const { childId } = await params
 
-    // Демо-ссылки вида /child/mia не являются UUID из БД.
+    // Не-UUID идентификатор не может быть id ребёнка в PostgreSQL.
     if (!isUuid(childId)) {
       return NextResponse.json([])
     }

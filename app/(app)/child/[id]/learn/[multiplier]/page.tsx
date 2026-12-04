@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { AppHeader } from "@/components/AppHeader";
 import { LearnSession } from "@/components/game/LearnSession";
-import { getChildById } from "@/lib/children";
+import { getChildDisplay } from "@/lib/children-server";
 import { requireIslandAccess } from "@/lib/subscription-access";
 import { isValidMultiplier } from "@/lib/utils";
 
@@ -17,7 +17,7 @@ export async function generateMetadata({
   params,
 }: LearnPageProps): Promise<Metadata> {
   const { id, multiplier } = await params;
-  const child = getChildById(id);
+  const child = await getChildDisplay(id);
 
   return {
     title: `Урок ×${multiplier} — ${child.name}`,
@@ -37,13 +37,14 @@ export default async function LearnPage({
 
   await requireIslandAccess(id, numericMultiplier);
 
-  const child = getChildById(id);
+  const child = await getChildDisplay(id);
 
   return (
     <>
       <AppHeader active="dashboard" />
       <LearnSession
         childId={child.id}
+        childName={child.name}
         multiplier={numericMultiplier}
       />
     </>
