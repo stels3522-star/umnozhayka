@@ -28,7 +28,7 @@ export function AlyonaTip({
     <Card
       padding="md"
       className={cn(
-        "rounded-3xl border-4 border-purple-300 bg-gradient-to-r from-purple-100 to-pink-100 shadow-lg",
+        "rounded-3xl border-4 border-purple-400 bg-gradient-to-r from-purple-200 to-pink-200 shadow-xl",
         className,
       )}
     >

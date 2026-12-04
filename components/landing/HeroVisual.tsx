@@ -22,9 +22,9 @@ export function HeroVisual() {
 
       <Card
         padding="none"
-        className="relative overflow-hidden border-border/60 bg-gradient-to-br from-primary-soft via-surface to-secondary-soft"
+        className="glow-pink relative overflow-hidden border-border/60 bg-gradient-to-br from-primary-soft via-surface to-secondary-soft"
       >
-        <div className="map-grid p-5 sm:p-6">
+        <div className="p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center rounded-pill bg-surface/90 px-3 py-1.5 text-sm font-extrabold text-primary-active shadow-soft">
               Остров ×7

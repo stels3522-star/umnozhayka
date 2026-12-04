@@ -403,22 +403,24 @@ export function BossBattle({
     return (
       <main className="page-shell py-8 sm:py-12">
         <div className="mx-auto max-w-2xl">
-          <Card
-            padding="lg"
-            className="overflow-hidden border-0 bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 text-center text-white shadow-2xl shadow-purple-500/30"
-          >
-            <BossCharacter
-              mood="idle"
-              imageClassName="w-56 h-56"
-            />
-            <p
-              aria-busy="true"
-              className="mt-4 text-lg font-bold text-white/85"
+          <div className="glow-purple rounded-3xl">
+            <Card
+              padding="lg"
+              className="overflow-hidden border-4 border-yellow-400 bg-gradient-to-br from-purple-700 via-pink-600 to-red-500 text-center text-white shadow-2xl shadow-purple-500/50"
             >
-              Призываем дракона…
-            </p>
-            <div className="mx-auto mt-4 h-3 w-40 animate-pulse rounded-pill bg-white/20" />
-          </Card>
+              <BossCharacter
+                mood="idle"
+                imageClassName="w-56 h-56"
+              />
+              <p
+                aria-busy="true"
+                className="mt-4 text-lg font-bold text-white/85"
+              >
+                Призываем дракона…
+              </p>
+              <div className="mx-auto mt-4 h-3 w-40 animate-pulse rounded-pill bg-white/20" />
+            </Card>
+          </div>
         </div>
       </main>
     );
@@ -630,93 +632,95 @@ export function BossBattle({
           </span>
         </div>
 
-        <Card
-          padding="none"
-          className="relative shrink-0 overflow-hidden border-0 bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 text-white shadow-2xl shadow-purple-500/30"
-        >
-          <div
-            aria-hidden="true"
-            className="absolute -left-16 top-8 h-48 w-48 rounded-full bg-secondary/20 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute -right-10 bottom-0 h-56 w-56 rounded-full bg-error/30 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className={cn(
-              "pointer-events-none absolute inset-0 z-10 bg-green-100",
-              feedback === "correct"
-                ? "animate-flash motion-reduce:animate-none"
-                : "opacity-0",
-            )}
-          />
+        <div className="glow-purple shrink-0 rounded-3xl">
+          <Card
+            padding="none"
+            className="relative overflow-hidden border-4 border-yellow-400 bg-gradient-to-br from-purple-700 via-pink-600 to-red-500 text-white shadow-2xl shadow-purple-500/50"
+          >
+            <div
+              aria-hidden="true"
+              className="absolute -left-16 top-8 h-48 w-48 rounded-full bg-secondary/20 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute -right-10 bottom-0 h-56 w-56 rounded-full bg-error/30 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute inset-0 z-10 bg-green-100",
+                feedback === "correct"
+                  ? "animate-flash motion-reduce:animate-none"
+                  : "opacity-0",
+              )}
+            />
 
-          <div className="relative flex items-center gap-3 p-3 sm:gap-5 sm:p-4">
-            <motion.div
-              animate={
-                reduceMotion
-                  ? undefined
-                  : feedback === "wrong"
-                    ? { scale: [1, 1.06, 1] }
-                    : feedback === "correct"
-                      ? { scale: [1, 1.03, 1] }
-                      : { scale: 1 }
-              }
-              transition={{ duration: 0.4 }}
-              className="shrink-0 sm:flex sm:h-40 sm:w-40 sm:items-center sm:justify-center"
-            >
-              <div
-                className={cn(
-                  feedback === "correct" &&
-                    "animate-shake motion-reduce:animate-none",
-                )}
+            <div className="relative flex items-center gap-3 p-3 sm:gap-5 sm:p-4">
+              <motion.div
+                animate={
+                  reduceMotion
+                    ? undefined
+                    : feedback === "wrong"
+                      ? { scale: [1, 1.06, 1] }
+                      : feedback === "correct"
+                        ? { scale: [1, 1.03, 1] }
+                        : { scale: 1 }
+                }
+                transition={{ duration: 0.4 }}
+                className="shrink-0 sm:flex sm:h-40 sm:w-40 sm:items-center sm:justify-center"
               >
-                <BossCharacter
-                  mood={bossMood}
-                  imageClassName={cn(
-                    "h-40 w-40 transition-transform motion-reduce:animate-none sm:h-56 sm:w-56",
-                    dragonAnim === "hit" && "animate-hit",
-                    dragonAnim === "attack" && "animate-attack",
-                  )}
-                />
-              </div>
-            </motion.div>
-
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70 sm:text-xs">
-                Арена дракона
-              </p>
-              <h1 className="mt-0.5 font-display text-lg leading-tight text-white sm:mt-1 sm:text-xl">
-                {bossTitle}
-              </h1>
-              <p className="mt-0.5 truncate text-[11px] font-semibold text-white/70 sm:text-sm">
-                Остров {islandTitle} · бой {currentIndex + 1} из{" "}
-                {examples.length}
-              </p>
-
-              <div className="mt-1.5 sm:mt-2.5">
-                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-white/70 sm:text-xs">
-                  <span>Здоровье дракона</span>
-                  <span>{bossHp}%</span>
-                </div>
                 <div
-                  role="progressbar"
-                  aria-label="Здоровье дракона"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={bossHp}
-                  className="mt-1 h-2.5 overflow-hidden rounded-pill bg-black/30 ring-1 ring-white/20 sm:h-3"
+                  className={cn(
+                    feedback === "correct" &&
+                      "animate-shake motion-reduce:animate-none",
+                  )}
                 >
-                  <div
-                    className="h-full rounded-pill bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 animate-pulse-slow transition-[width] duration-500 ease-out-soft motion-reduce:animate-none"
-                    style={{ width: `${bossHp}%` }}
+                  <BossCharacter
+                    mood={bossMood}
+                    imageClassName={cn(
+                      "h-40 w-40 transition-transform motion-reduce:animate-none sm:h-56 sm:w-56",
+                      dragonAnim === "hit" && "animate-hit",
+                      dragonAnim === "attack" && "animate-attack",
+                    )}
                   />
+                </div>
+              </motion.div>
+
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70 sm:text-xs">
+                  Арена дракона
+                </p>
+                <h1 className="mt-0.5 font-display text-lg leading-tight text-white sm:mt-1 sm:text-xl">
+                  {bossTitle}
+                </h1>
+                <p className="mt-0.5 truncate text-[11px] font-semibold text-white/70 sm:text-sm">
+                  Остров {islandTitle} · бой {currentIndex + 1} из{" "}
+                  {examples.length}
+                </p>
+
+                <div className="mt-1.5 sm:mt-2.5">
+                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-white/70 sm:text-xs">
+                    <span>Здоровье дракона</span>
+                    <span>{bossHp}%</span>
+                  </div>
+                  <div
+                    role="progressbar"
+                    aria-label="Здоровье дракона"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={bossHp}
+                    className="mt-1 h-2.5 overflow-hidden rounded-pill bg-black/30 ring-1 ring-white/20 sm:h-3"
+                  >
+                    <div
+                      className="h-full rounded-pill bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 animate-pulse-slow transition-[width] duration-500 ease-out-soft motion-reduce:animate-none"
+                      style={{ width: `${bossHp}%` }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </Card>
+          </Card>
+        </div>
 
         <Card
           padding="none"

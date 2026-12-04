@@ -61,7 +61,7 @@ export function ChildWorldMap({
 
       <Card
         padding="none"
-        className="mt-5 overflow-hidden rounded-3xl border-4 border-purple-300 bg-gradient-to-br from-white to-purple-50 shadow-xl"
+        className="mt-5 overflow-hidden rounded-3xl border-4 border-purple-400 bg-gradient-to-br from-white to-purple-50 shadow-2xl shadow-purple-500/20"
       >
         <div className="grid md:grid-cols-[300px_1fr]">
           <div className="relative flex items-end justify-center overflow-hidden bg-primary-soft/70 px-6 pt-8 md:items-center">
@@ -95,7 +95,7 @@ export function ChildWorldMap({
             </p>
 
             {currentMnemonic ? (
-              <div className="mt-4 max-w-xl rounded-3xl border-4 border-purple-300 bg-gradient-to-r from-purple-100 to-pink-100 p-3 shadow-lg">
+              <div className="mt-4 max-w-xl rounded-3xl border-4 border-purple-400 bg-gradient-to-r from-purple-200 to-pink-200 p-3 shadow-xl">
                 <p className="text-caption font-bold uppercase tracking-[0.12em] text-primary-active">
                   Лайфхак Алёны
                 </p>
@@ -106,8 +106,8 @@ export function ChildWorldMap({
             ) : null}
 
             <dl className="mt-6 grid max-w-xl grid-cols-3 gap-3">
-              <div className="rounded-2xl bg-gradient-to-br from-yellow-300 to-orange-400 p-3 text-center shadow-md">
-                <dt className="text-caption font-bold text-white/90">
+              <div className="rounded-2xl border-4 border-yellow-300 bg-gradient-to-br from-yellow-400 to-orange-500 p-3 text-center shadow-md">
+                <dt className="font-display text-caption font-bold text-white">
                   Звёзды
                 </dt>
                 <dd className="mt-1 flex items-center justify-center gap-1 font-display text-xl font-extrabold text-white drop-shadow-sm">
@@ -115,16 +115,16 @@ export function ChildWorldMap({
                   {totalStars}
                 </dd>
               </div>
-              <div className="rounded-2xl bg-gradient-to-br from-green-400 to-emerald-500 p-3 text-center shadow-md">
-                <dt className="text-caption font-bold text-white/90">
+              <div className="rounded-2xl border-4 border-green-300 bg-gradient-to-br from-green-400 to-emerald-600 p-3 text-center shadow-md">
+                <dt className="font-display text-caption font-bold text-white">
                   Островов
                 </dt>
                 <dd className="mt-1 font-display text-xl font-extrabold text-white drop-shadow-sm">
                   {ISLAND_MULTIPLIERS.length}
                 </dd>
               </div>
-              <div className="rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-500 p-3 text-center shadow-md">
-                <dt className="text-caption font-bold text-white/90">
+              <div className="rounded-2xl border-4 border-blue-300 bg-gradient-to-br from-blue-400 to-indigo-600 p-3 text-center shadow-md">
+                <dt className="font-display text-caption font-bold text-white">
                   Сейчас
                 </dt>
                 <dd className="mt-1 font-display text-xl font-extrabold text-white drop-shadow-sm">

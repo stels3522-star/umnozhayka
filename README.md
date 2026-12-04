@@ -103,7 +103,7 @@ lib/
 types/index.ts               общие типы
 styles/
   design-system.ts           единый источник токенов
-  globals.css                база, focus, reduced-motion, map-grid
+  globals.css                база, focus, reduced-motion, glow-утилиты
 ```
 
 ## Дизайн-система

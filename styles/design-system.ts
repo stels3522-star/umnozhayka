@@ -243,6 +243,20 @@ export const keyframes = {
     "0%, 100%": { backgroundPosition: "0% 50%" },
     "50%": { backgroundPosition: "100% 50%" },
   },
+  "gradient-slow": {
+    "0%, 100%": { backgroundPosition: "0% 50%" },
+    "50%": { backgroundPosition: "100% 50%" },
+  },
+  blob: {
+    "0%": { transform: "translate(0px, 0px) scale(1)" },
+    "33%": { transform: "translate(30px, -50px) scale(1.1)" },
+    "66%": { transform: "translate(-20px, 20px) scale(0.9)" },
+    "100%": { transform: "translate(0px, 0px) scale(1)" },
+  },
+  twinkle: {
+    "0%, 100%": { opacity: "0.3", transform: "scale(0.8)" },
+    "50%": { opacity: "1", transform: "scale(1.2)" },
+  },
   float: {
     "0%, 100%": { transform: "translateY(0) rotate(0deg)" },
     "50%": { transform: "translateY(-20px) rotate(180deg)" },
@@ -296,6 +310,9 @@ export const keyframes = {
 
 export const animations = {
   gradient: "gradient 15s ease infinite",
+  "gradient-slow": "gradient-slow 20s ease infinite",
+  blob: "blob 10s infinite",
+  twinkle: "twinkle 3s ease-in-out infinite",
   float: "float 8s ease-in-out infinite",
   drift: "drift 30s linear infinite",
   "pop-in": "pop-in 400ms cubic-bezier(0.22, 1, 0.36, 1) both",

@@ -23,8 +23,8 @@ export const gameButtonBaseStyles = cn(
 
 const variantStyles: Record<GameButtonVariant, string> = {
   primary: cn(
-    "bg-brand-purple text-white shadow-[0_6px_0_#4834d4]",
-    "hover:shadow-[0_4px_0_#4834d4]",
+    "bg-brand-purple text-white shadow-[0_8px_0_#4834d4,0_10px_20px_rgba(108,92,231,0.3)]",
+    "hover:shadow-[0_6px_0_#4834d4,0_8px_15px_rgba(108,92,231,0.4)]",
   ),
   secondary: cn(
     "bg-brand-yellow text-ink shadow-[0_6px_0_#d4a017]",

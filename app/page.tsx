@@ -85,28 +85,36 @@ export default function HomePage() {
             Таблица умножения, которую хочется проходить
           </h1>
 
-          <p className="mt-5 max-w-xl text-lg text-ink-muted sm:text-xl">
+          <p className="mt-5 max-w-xl text-lg text-ink sm:text-xl">
             Алёна проведёт ребёнка по десяти островам: короткие
             уроки, дружелюбный дракон и звёзды за каждый верный
             ответ.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/register"
-              className={gameButtonVariants({ size: "lg" })}
-            >
-              Начать бесплатно
-            </Link>
-            <Link
-              href="/login"
-              className={gameButtonVariants({
-                variant: "secondary",
-                size: "lg",
-              })}
-            >
-              Войти
-            </Link>
+            <span className="glow-purple flex rounded-2xl">
+              <Link
+                href="/register"
+                className={gameButtonVariants({
+                  size: "lg",
+                  fullWidth: true,
+                })}
+              >
+                Начать бесплатно
+              </Link>
+            </span>
+            <span className="glow-yellow flex rounded-2xl">
+              <Link
+                href="/login"
+                className={gameButtonVariants({
+                  variant: "secondary",
+                  size: "lg",
+                  fullWidth: true,
+                })}
+              >
+                Войти
+              </Link>
+            </span>
           </div>
 
           <dl className="mt-10 grid max-w-lg grid-cols-3 gap-3">
@@ -198,7 +206,7 @@ export default function HomePage() {
             {ISLANDS.map((island) => (
               <div
                 key={island}
-                className="map-grid rounded-control border border-border/60 bg-surface-muted p-3 text-center"
+                className="rounded-control border border-border/60 bg-surface-muted p-3 text-center"
               >
                 <p className="text-caption font-bold text-ink-muted">
                   Остров

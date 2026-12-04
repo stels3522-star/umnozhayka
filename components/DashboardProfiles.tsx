@@ -250,24 +250,24 @@ export function DashboardProfiles() {
               </div>
 
               <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-2xl bg-gradient-to-br from-yellow-300 to-orange-400 p-2.5 shadow-md">
-                  <p className="text-caption font-bold text-white/90">
+                <div className="rounded-2xl border-4 border-yellow-300 bg-gradient-to-br from-yellow-400 to-orange-500 p-2.5 shadow-md">
+                  <p className="font-display text-caption font-bold text-white">
                     Звёзды
                   </p>
                   <p className="mt-0.5 font-display text-lg font-extrabold text-white drop-shadow-sm">
                     {totalStars}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-gradient-to-br from-green-400 to-emerald-500 p-2.5 shadow-md">
-                  <p className="text-caption font-bold text-white/90">
+                <div className="rounded-2xl border-4 border-green-300 bg-gradient-to-br from-green-400 to-emerald-600 p-2.5 shadow-md">
+                  <p className="font-display text-caption font-bold text-white">
                     Освоено
                   </p>
                   <p className="mt-0.5 font-display text-lg font-extrabold text-white drop-shadow-sm">
                     {stats.mastered}/10
                   </p>
                 </div>
-                <div className="rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-500 p-2.5 shadow-md">
-                  <p className="text-caption font-bold text-white/90">
+                <div className="rounded-2xl border-4 border-blue-300 bg-gradient-to-br from-blue-400 to-indigo-600 p-2.5 shadow-md">
+                  <p className="font-display text-caption font-bold text-white">
                     Точность
                   </p>
                   <p className="mt-0.5 font-display text-lg font-extrabold text-white drop-shadow-sm">

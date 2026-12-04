@@ -147,9 +147,10 @@ function IslandTile({
     <Card
       padding="none"
       className={cn(
-        "h-full overflow-hidden rounded-3xl border-4 border-purple-200 bg-white shadow-xl",
-        "transition-[box-shadow,border-color] duration-base ease-out-soft",
-        !isLocked && "hover:border-purple-400 hover:shadow-2xl",
+        "h-full overflow-hidden rounded-3xl border-4 border-purple-400 bg-white shadow-2xl shadow-purple-500/30",
+        "transition-[box-shadow,border-color,transform] duration-base ease-out-soft",
+        !isLocked &&
+          "hover:scale-105 hover:border-purple-600 hover:shadow-purple-500/50 motion-reduce:hover:scale-100",
         isCurrent && "ring-4 ring-secondary/50",
         isCompleted && "ring-2 ring-success/40",
         isLocked && "opacity-70",
@@ -328,7 +329,7 @@ export function IslandMap({
         </div>
       ) : null}
 
-      <div className="map-grid mt-5 rounded-3xl border-4 border-white/70 bg-white/50 p-4 shadow-lg sm:p-6">
+      <div className="mt-5 rounded-3xl border-4 border-white/70 bg-white/50 p-4 shadow-lg sm:p-6">
         {error ? (
           <div
             role="alert"
@@ -358,7 +359,7 @@ export function IslandMap({
               <Card
                 key={multiplier}
                 padding="none"
-                className="overflow-hidden rounded-3xl border-4 border-purple-200 bg-white shadow-xl"
+                className="overflow-hidden rounded-3xl border-4 border-purple-400 bg-white shadow-2xl shadow-purple-500/30"
               >
                 <div className="h-[88px] animate-pulse bg-surface-muted" />
                 <div className="space-y-2 p-4">
@@ -403,7 +404,10 @@ export function IslandMap({
               return (
                 <li
                   key={multiplier}
-                  className="animate-pop-in motion-reduce:animate-none"
+                  className={cn(
+                    "animate-pop-in rounded-3xl motion-reduce:animate-none",
+                    status === "current" && "glow-yellow",
+                  )}
                   style={{ animationDelay: `${index * 40}ms` }}
                 >
                   {lockedBySubscription ? (
