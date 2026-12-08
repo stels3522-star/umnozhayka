@@ -645,16 +645,6 @@ export function BossBattle({
               aria-hidden="true"
               className="absolute -right-10 bottom-0 h-56 w-56 rounded-full bg-error/30 blur-3xl"
             />
-            <div
-              aria-hidden="true"
-              className={cn(
-                "pointer-events-none absolute inset-0 z-10 bg-green-100",
-                feedback === "correct"
-                  ? "animate-flash motion-reduce:animate-none"
-                  : "opacity-0",
-              )}
-            />
-
             <div className="relative flex items-center gap-3 p-3 sm:gap-5 sm:p-4">
               <motion.div
                 animate={
@@ -671,14 +661,13 @@ export function BossBattle({
               >
                 <div
                   className={cn(
-                    feedback === "correct" &&
-                      "animate-shake motion-reduce:animate-none",
+                    feedback === "correct" && "animate-shake",
                   )}
                 >
                   <BossCharacter
                     mood={bossMood}
                     imageClassName={cn(
-                      "h-40 w-40 transition-transform motion-reduce:animate-none sm:h-56 sm:w-56",
+                      "h-40 w-40 transition-transform sm:h-56 sm:w-56",
                       dragonAnim === "hit" && "animate-hit",
                       dragonAnim === "attack" && "animate-attack",
                     )}
