@@ -64,7 +64,7 @@ export function ChildWorldMap({
         className="mt-5 overflow-hidden rounded-3xl border-4 border-purple-400 bg-gradient-to-br from-white to-purple-50 shadow-2xl shadow-purple-500/20"
       >
         <div className="grid md:grid-cols-[300px_1fr]">
-          <div className="relative flex items-end justify-center overflow-hidden bg-primary-soft/70 px-6 pt-8 md:items-center">
+          <div className="relative flex items-end justify-center overflow-hidden bg-primary-soft/70 px-4 pt-8 md:items-center">
             <div
               aria-hidden="true"
               className="absolute -left-10 top-6 h-32 w-32 rounded-full bg-secondary/30 blur-2xl"
@@ -76,18 +76,18 @@ export function ChildWorldMap({
             <AlyonaCharacter
               emotion={emotion}
               size="lg"
-              imageClassName="w-48 h-48"
+              imageClassName="w-48 h-48 md:w-64 md:h-64"
               className="relative"
             />
           </div>
 
           <div className="p-6 sm:p-8">
-            <p className="font-display text-sm font-extrabold uppercase tracking-[0.18em] text-primary-active">
+            <h1 className="font-display text-3xl font-black uppercase text-purple-700 md:text-4xl">
               Привет, {childName}!
-            </p>
-            <h1 className="mt-2 font-display text-h1">
-              Куда отправимся сегодня?
             </h1>
+            <h2 className="mt-2 font-display text-xl font-bold text-gray-700 md:text-2xl">
+              Куда отправимся сегодня?
+            </h2>
             <p className="mt-3 max-w-xl text-lg text-ink-muted">
               Выбирай остров, тренируй множитель и сражайся с
               драконом Нехочухой. За каждый остров можно собрать
