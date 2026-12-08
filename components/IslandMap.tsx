@@ -173,7 +173,7 @@ function IslandTile({
           className={cn(
             "grid h-12 w-12 shrink-0 place-items-center rounded-full",
             isCurrent && "animate-pulse-soft bg-secondary text-ink",
-            isCompleted && "bg-success text-white",
+            isCompleted && "bg-success text-ink",
             isAvailable && "bg-primary-soft text-primary-active",
             isLocked && "bg-border/80 text-ink-muted",
           )}

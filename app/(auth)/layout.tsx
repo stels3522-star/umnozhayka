@@ -55,7 +55,7 @@ export default function AuthLayout({
           <Brand />
           <Link
             href="/"
-            className="text-sm font-extrabold text-ink-muted underline-offset-4 hover:underline"
+            className="text-sm font-extrabold text-white drop-shadow-md underline-offset-4 hover:underline"
           >
             На главную
           </Link>
@@ -63,7 +63,7 @@ export default function AuthLayout({
 
         {children}
 
-        <p className="mt-6 text-center text-caption text-ink-muted">
+        <p className="mt-6 text-center text-caption text-white/90 drop-shadow-md">
           <Link
             href="/"
             className="font-semibold underline-offset-4 hover:underline"

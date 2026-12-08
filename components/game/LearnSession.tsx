@@ -140,7 +140,7 @@ export function LearnSession({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href={`/child/${childId}`}
-            className="inline-flex min-h-touch items-center gap-2 rounded-pill px-3 text-sm font-extrabold text-ink-muted transition-colors duration-base hover:bg-surface hover:text-ink"
+            className="inline-flex min-h-touch items-center gap-2 rounded-pill px-3 text-sm font-extrabold text-white drop-shadow-md transition-colors duration-base hover:bg-white/15 hover:text-white"
           >
             <span aria-hidden="true">←</span>
             Карта островов
@@ -218,7 +218,7 @@ export function LearnSession({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/child/${childId}`}
-          className="inline-flex min-h-touch items-center gap-2 rounded-pill px-3 text-sm font-extrabold text-ink-muted transition-colors duration-base hover:bg-surface hover:text-ink"
+          className="inline-flex min-h-touch items-center gap-2 rounded-pill px-3 text-sm font-extrabold text-white drop-shadow-md transition-colors duration-base hover:bg-white/15 hover:text-white"
         >
           <span aria-hidden="true">←</span>
           Карта островов

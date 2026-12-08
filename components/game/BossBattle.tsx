@@ -622,7 +622,7 @@ export function BossBattle({
         <div className="flex shrink-0 items-center justify-between gap-2">
           <Link
             href={`/child/${childId}`}
-            className="inline-flex min-h-touch items-center gap-1.5 rounded-pill px-2 text-xs font-extrabold text-ink-muted transition-colors duration-base hover:bg-surface hover:text-ink sm:min-h-10 sm:gap-2 sm:px-3 sm:text-sm"
+            className="inline-flex min-h-touch items-center gap-1.5 rounded-pill px-2 text-xs font-extrabold text-white drop-shadow-md transition-colors duration-base hover:bg-white/15 hover:text-white sm:min-h-10 sm:gap-2 sm:px-3 sm:text-sm"
           >
             <span aria-hidden="true">←</span>
             Сбежать от дракона
@@ -687,19 +687,19 @@ export function BossBattle({
               </motion.div>
 
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70 sm:text-xs">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/90 sm:text-xs">
                   Арена дракона
                 </p>
                 <h1 className="mt-0.5 font-display text-lg leading-tight text-white sm:mt-1 sm:text-xl">
                   {bossTitle}
                 </h1>
-                <p className="mt-0.5 truncate text-[11px] font-semibold text-white/70 sm:text-sm">
+                <p className="mt-0.5 truncate text-[11px] font-semibold text-white/90 sm:text-sm">
                   Остров {islandTitle} · бой {currentIndex + 1} из{" "}
                   {examples.length}
                 </p>
 
                 <div className="mt-1.5 sm:mt-2.5">
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-white/70 sm:text-xs">
+                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-white/90 sm:text-xs">
                     <span>Здоровье дракона</span>
                     <span>{bossHp}%</span>
                   </div>

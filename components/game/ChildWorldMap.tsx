@@ -49,12 +49,12 @@ export function ChildWorldMap({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/dashboard"
-          className="inline-flex min-h-touch items-center gap-2 rounded-pill px-3 text-sm font-extrabold text-ink-muted transition-colors duration-base hover:bg-surface hover:text-ink"
+          className="inline-flex min-h-touch items-center gap-2 rounded-pill px-3 text-sm font-extrabold text-white drop-shadow-md transition-colors duration-base hover:bg-white/15 hover:text-white"
         >
           <span aria-hidden="true">←</span>
           Все профили
         </Link>
-        <p className="text-sm font-semibold text-ink-muted">
+        <p className="text-sm font-semibold text-white/90 drop-shadow-md">
           Твой прогресс сохраняется
         </p>
       </div>
@@ -107,27 +107,27 @@ export function ChildWorldMap({
 
             <dl className="mt-6 grid max-w-xl grid-cols-3 gap-3">
               <div className="rounded-2xl border-4 border-yellow-300 bg-gradient-to-br from-yellow-400 to-orange-500 p-3 text-center shadow-md">
-                <dt className="font-display text-caption font-bold text-white">
+                <dt className="font-display text-caption font-bold text-gray-900 drop-shadow-md">
                   Звёзды
                 </dt>
-                <dd className="mt-1 flex items-center justify-center gap-1 font-display text-xl font-extrabold text-white drop-shadow-sm">
+                <dd className="mt-1 flex items-center justify-center gap-1 font-display text-xl font-extrabold text-gray-900 drop-shadow-md">
                   <span aria-hidden="true">★</span>
                   {totalStars}
                 </dd>
               </div>
               <div className="rounded-2xl border-4 border-green-300 bg-gradient-to-br from-green-400 to-emerald-600 p-3 text-center shadow-md">
-                <dt className="font-display text-caption font-bold text-white">
+                <dt className="font-display text-caption font-bold text-gray-900 drop-shadow-md">
                   Островов
                 </dt>
-                <dd className="mt-1 font-display text-xl font-extrabold text-white drop-shadow-sm">
+                <dd className="mt-1 font-display text-xl font-extrabold text-gray-900 drop-shadow-md">
                   {ISLAND_MULTIPLIERS.length}
                 </dd>
               </div>
               <div className="rounded-2xl border-4 border-blue-300 bg-gradient-to-br from-blue-400 to-indigo-600 p-3 text-center shadow-md">
-                <dt className="font-display text-caption font-bold text-white">
+                <dt className="font-display text-caption font-bold text-white drop-shadow-md">
                   Сейчас
                 </dt>
-                <dd className="mt-1 font-display text-xl font-extrabold text-white drop-shadow-sm">
+                <dd className="mt-1 font-display text-xl font-extrabold text-white drop-shadow-md">
                   ×{currentMultiplier}
                 </dd>
               </div>

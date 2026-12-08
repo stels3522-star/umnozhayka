@@ -17,22 +17,25 @@ export const gameButtonBaseStyles = cn(
   "hover:-translate-y-0.5 active:translate-y-1 active:shadow-none",
   "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30",
   "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-  "disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none",
+  "disabled:pointer-events-none disabled:shadow-none",
   "motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:translate-y-0",
 );
 
 const variantStyles: Record<GameButtonVariant, string> = {
   primary: cn(
-    "bg-brand-purple text-white shadow-[0_8px_0_#4834d4,0_10px_20px_rgba(108,92,231,0.3)]",
-    "hover:shadow-[0_6px_0_#4834d4,0_8px_15px_rgba(108,92,231,0.4)]",
+    "bg-purple-600 text-white shadow-[0_8px_0_#6b21a8,0_10px_20px_rgba(147,51,234,0.3)]",
+    "hover:shadow-[0_6px_0_#6b21a8,0_8px_15px_rgba(147,51,234,0.4)]",
+    "disabled:bg-purple-200 disabled:text-purple-900",
   ),
   secondary: cn(
     "bg-brand-yellow text-ink shadow-[0_6px_0_#d4a017]",
     "hover:shadow-[0_4px_0_#d4a017]",
+    "disabled:bg-secondary-soft disabled:text-ink",
   ),
   danger: cn(
     "bg-brand-red text-white shadow-[0_6px_0_#c0392b]",
     "hover:shadow-[0_4px_0_#c0392b]",
+    "disabled:bg-error-soft disabled:text-error-text",
   ),
 };
 

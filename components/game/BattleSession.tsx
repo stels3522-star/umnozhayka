@@ -175,7 +175,7 @@ export function BattleSession({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href={`/child/${childId}`}
-            className="inline-flex min-h-touch items-center gap-2 rounded-pill px-3 text-sm font-extrabold text-ink-muted transition-colors duration-base hover:bg-surface hover:text-ink"
+            className="inline-flex min-h-touch items-center gap-2 rounded-pill px-3 text-sm font-extrabold text-white drop-shadow-md transition-colors duration-base hover:bg-white/15 hover:text-white"
           >
             <span aria-hidden="true">←</span>
             Карта островов
@@ -261,7 +261,7 @@ export function BattleSession({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/child/${childId}`}
-          className="inline-flex min-h-touch items-center gap-2 rounded-pill px-3 text-sm font-extrabold text-ink-muted transition-colors duration-base hover:bg-surface hover:text-ink"
+          className="inline-flex min-h-touch items-center gap-2 rounded-pill px-3 text-sm font-extrabold text-white drop-shadow-md transition-colors duration-base hover:bg-white/15 hover:text-white"
         >
           <span aria-hidden="true">←</span>
           Карта островов
@@ -333,7 +333,7 @@ export function BattleSession({
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.35, ease: "easeOut" }}
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-8 top-8 rounded-pill bg-error px-3 py-1 font-heading text-lg font-extrabold text-white shadow-button"
+                  className="pointer-events-none absolute right-8 top-8 rounded-pill bg-red-600 px-3 py-1 font-heading text-lg font-extrabold text-white shadow-button"
                 >
                   −1
                 </motion.span>

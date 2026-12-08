@@ -6,8 +6,6 @@ import {
   type ReactNode,
 } from "react";
 
-import { cn } from "@/lib/utils";
-
 import {
   gameButtonVariants,
   type GameButtonSize,
@@ -92,10 +90,7 @@ export const GameButton = forwardRef<HTMLButtonElement, GameButtonProps>(
           variant,
           size,
           fullWidth,
-          className: cn(
-            !loading && "disabled:opacity-50 disabled:shadow-none",
-            className,
-          ),
+          className,
         })}
         {...props}
       >
