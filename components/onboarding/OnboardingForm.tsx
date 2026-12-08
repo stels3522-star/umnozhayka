@@ -12,7 +12,7 @@ import {
   type ChildSummary,
 } from "@/lib/children";
 
-const MAX_CHILDREN = 3;
+const MAX_CHILDREN = 5;
 
 interface OnboardingFormProps {
   parentName: string;
@@ -135,7 +135,7 @@ export function OnboardingForm({
       </p>
       <h1 className="mt-2 text-h2">Добавьте профили детей</h1>
       <p className="mt-2 text-sm text-ink-muted">
-        Здравствуйте, {parentName}! Создайте до трёх профилей — у
+        Здравствуйте, {parentName}! Создайте до пяти профилей — у
         каждого ребёнка будет свой прогресс.
       </p>
 

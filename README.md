@@ -31,7 +31,7 @@ npm run dev
 - Вход выполняется по email; после входа в httpOnly-cookie `parentId`
   сохраняется id родителя на 30 дней.
 - Профили детей хранятся в PostgreSQL через Prisma. У одного родителя
-  может быть до трёх профилей.
+  может быть до пяти профилей.
 - Новому родителю автоматически выдаётся trial на 3 дня.
 - Прогресс и настройки сохраняются в браузере через Zustand `persist`.
 
@@ -88,7 +88,7 @@ app/
   api/
     auth/register/route.ts   регистрация родителя по email
     auth/login/route.ts      вход родителя по email
-    children/create/route.ts создание ребёнка (до трёх)
+    children/create/route.ts создание ребёнка (до пяти)
 components/
   ui/                        Button, Card, Input
   game/                      карта, урок, битва, карточки, кольцо прогресса

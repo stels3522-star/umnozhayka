@@ -4,7 +4,7 @@ import { getParentIdFromCookies } from "@/lib/parent-auth";
 import { prisma } from "@/lib/prisma";
 import { isUuid } from "@/lib/utils";
 
-const MAX_CHILDREN = 3;
+const MAX_CHILDREN = 5;
 
 interface CreateChildBody {
   name?: unknown;
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
 
     if (parent._count.children >= MAX_CHILDREN) {
       return NextResponse.json(
-        { error: "Достигнут лимит 3 профилей" },
+        { error: "Достигнут лимит 5 профилей" },
         { status: 409 },
       );
     }

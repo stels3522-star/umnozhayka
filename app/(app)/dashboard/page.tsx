@@ -95,7 +95,7 @@ export default async function DashboardPage() {
           <div>
             <h2 className="text-h3">Нужен новый профиль?</h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Добавьте до трёх профилей детей — у каждого будет
+              Добавьте до пяти профилей детей — у каждого будет
               свой прогресс.
             </p>
           </div>
