@@ -16,7 +16,7 @@ export default function AuthLayout({
   children: ReactNode;
 }) {
   return (
-    <main className="page-shell grid min-h-screen grid-cols-1 items-center gap-10 py-10 lg:grid-cols-2 lg:gap-16">
+    <main className="page-shell grid min-h-[100dvh] grid-cols-1 items-center gap-10 py-10 lg:grid-cols-2 lg:gap-16">
       <section className="hidden lg:block">
         <Brand />
         <h1 className="mt-10 max-w-xl text-h1">
@@ -55,7 +55,7 @@ export default function AuthLayout({
           <Brand />
           <Link
             href="/"
-            className="text-sm font-extrabold text-white drop-shadow-md underline-offset-4 hover:underline"
+            className="inline-flex min-h-touch items-center text-sm font-extrabold text-white drop-shadow-md underline-offset-4 hover:underline"
           >
             На главную
           </Link>
@@ -66,7 +66,7 @@ export default function AuthLayout({
         <p className="mt-6 text-center text-caption text-white/90 drop-shadow-md">
           <Link
             href="/"
-            className="font-semibold underline-offset-4 hover:underline"
+            className="inline-flex min-h-touch items-center font-semibold underline-offset-4 hover:underline"
           >
             ← Вернуться на главную
           </Link>

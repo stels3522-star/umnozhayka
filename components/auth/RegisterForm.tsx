@@ -134,7 +134,7 @@ export function RegisterForm() {
         Уже есть аккаунт?{" "}
         <Link
           href="/login"
-          className="font-extrabold text-primary-active underline-offset-4 hover:underline"
+          className="inline-flex min-h-touch min-w-touch items-center justify-center font-extrabold text-primary-active underline-offset-4 hover:underline"
         >
           Войти
         </Link>

@@ -24,7 +24,7 @@ export default function CookieBanner() {
   if (!visible) return null
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 p-4 bg-white/95 backdrop-blur-sm border-t-4 border-purple-400 shadow-2xl">
+    <div className="fixed bottom-0 left-0 right-0 z-50 max-h-[70dvh] overflow-y-auto border-t-4 border-purple-400 bg-white/95 p-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-sm">
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-4">
         <div className="flex-1 text-sm md:text-base">
           <p className="font-display font-bold text-gray-900 mb-1">
@@ -35,7 +35,7 @@ export default function CookieBanner() {
             Продолжая использовать сайт, вы соглашаетесь с{' '}
             <Link
               href="/privacy"
-              className="text-purple-700 underline font-bold hover:text-purple-900"
+              className="inline-flex min-h-touch items-center text-purple-700 underline font-bold hover:text-purple-900"
             >
               Политикой конфиденциальности
             </Link>
@@ -44,7 +44,7 @@ export default function CookieBanner() {
         </div>
         <button
           onClick={accept}
-          className="bg-purple-700 text-white font-black px-8 py-3 rounded-2xl shadow-lg hover:bg-purple-800 transition-colors whitespace-nowrap"
+          className="bg-purple-700 text-white font-black min-h-touch px-8 py-3 rounded-2xl shadow-lg hover:bg-purple-800 transition-colors whitespace-nowrap"
         >
           Понятно
         </button>

@@ -13,17 +13,17 @@ const publishedAt = new Intl.DateTimeFormat("ru-RU", {
 
 export default function OfferPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-100 via-pink-50 to-yellow-50 py-12 px-4">
+    <div className="min-h-[100dvh] bg-gradient-to-br from-purple-100 via-pink-50 to-yellow-50 py-12 px-4">
       <div className="max-w-4xl mx-auto">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-purple-700 font-bold hover:text-purple-900 mb-6"
+          className="inline-flex min-h-touch items-center gap-2 text-purple-700 font-bold hover:text-purple-900 mb-6"
         >
           ← На главную
         </Link>
 
-        <div className="bg-white rounded-3xl border-4 border-purple-300 shadow-2xl p-8 md:p-12">
-          <h1 className="font-display font-black text-4xl md:text-5xl text-purple-800 mb-8">
+        <div className="bg-white rounded-3xl border-4 border-purple-300 shadow-2xl p-5 sm:p-8 md:p-12">
+          <h1 className="font-display font-black text-2xl sm:text-4xl md:text-5xl text-purple-800 mb-8 break-words">
             Публичная оферта
           </h1>
 
@@ -221,7 +221,7 @@ export default function OfferPage() {
                   Email:{" "}
                   <a
                     href="mailto:project1975@list.ru"
-                    className="text-purple-700 underline font-bold"
+                    className="inline-flex min-h-touch items-center text-purple-700 underline font-bold"
                   >
                     project1975@list.ru
                   </a>

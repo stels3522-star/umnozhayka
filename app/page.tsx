@@ -46,7 +46,7 @@ const ISLANDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export default function HomePage() {
   return (
     <main>
-      <header className="page-shell flex min-h-20 items-center justify-between gap-4 py-4">
+      <header className="page-shell flex min-h-20 items-center justify-between gap-4 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
         <Brand />
         <nav
           aria-label="Навигация по сайту"
@@ -360,13 +360,22 @@ export default function HomePage() {
             aria-label="Ссылки в подвале"
             className="flex flex-wrap items-center justify-center gap-4 text-sm font-semibold text-ink-muted"
           >
-            <Link href="/login" className="hover:text-ink">
+            <Link
+              href="/login"
+              className="inline-flex min-h-touch min-w-touch items-center justify-center hover:text-ink"
+            >
               Вход
             </Link>
-            <Link href="/register" className="hover:text-ink">
+            <Link
+              href="/register"
+              className="inline-flex min-h-touch min-w-touch items-center justify-center hover:text-ink"
+            >
               Регистрация
             </Link>
-            <Link href="/parent" className="hover:text-ink">
+            <Link
+              href="/parent"
+              className="inline-flex min-h-touch min-w-touch items-center justify-center hover:text-ink"
+            >
               Родителям
             </Link>
           </nav>

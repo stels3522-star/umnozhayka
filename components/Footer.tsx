@@ -4,7 +4,7 @@ import Link from 'next/link'
 
 export default function Footer() {
   return (
-    <footer className="bg-gradient-to-r from-purple-900 via-purple-800 to-pink-800 text-white mt-12">
+    <footer className="bg-gradient-to-r from-purple-900 via-purple-800 to-pink-800 pb-[env(safe-area-inset-bottom)] text-white mt-12">
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Логотип и описание */}
@@ -29,7 +29,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/privacy"
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-touch items-center hover:text-white transition-colors"
                 >
                   Политика конфиденциальности
                 </Link>
@@ -37,7 +37,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/offer"
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-touch items-center hover:text-white transition-colors"
                 >
                   Публичная оферта
                 </Link>
@@ -55,7 +55,7 @@ export default function Footer() {
               <li>
                 <a
                   href="mailto:project1975@list.ru"
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-touch items-center hover:text-white transition-colors"
                 >
                   project1975@list.ru
                 </a>

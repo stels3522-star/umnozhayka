@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button-styles";
 
 export default function NotFound() {
   return (
-    <main className="page-shell flex min-h-screen flex-col items-center justify-center py-12 text-center">
+    <main className="page-shell flex min-h-[100dvh] flex-col items-center justify-center py-12 text-center">
       <Brand className="mb-8" />
 
       <Card padding="lg" className="w-full max-w-xl">

@@ -82,7 +82,7 @@ export function ChildWorldMap({
           </div>
 
           <div className="p-6 sm:p-8">
-            <h1 className="font-display text-3xl font-black uppercase text-purple-700 md:text-4xl">
+            <h1 className="font-display text-2xl font-black uppercase text-purple-700 break-words sm:text-3xl md:text-4xl">
               Привет, {childName}!
             </h1>
             <h2 className="mt-2 font-display text-xl font-bold text-gray-700 md:text-2xl">

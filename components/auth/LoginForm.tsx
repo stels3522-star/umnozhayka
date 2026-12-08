@@ -118,7 +118,7 @@ export function LoginForm() {
         Ещё нет аккаунта?{" "}
         <Link
           href="/register"
-          className="font-extrabold text-primary-active underline-offset-4 hover:underline"
+          className="inline-flex min-h-touch items-center font-extrabold text-primary-active underline-offset-4 hover:underline"
         >
           Зарегистрироваться
         </Link>

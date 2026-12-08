@@ -617,12 +617,12 @@ export function BossBattle({
         : "Дракон почти побеждён!";
 
   return (
-    <main className="page-shell flex h-[calc(100dvh-74px)] flex-col overflow-hidden py-2 sm:py-3">
-      <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-2 sm:gap-3">
+    <main className="page-shell flex min-h-0 flex-1 flex-col overflow-hidden py-2 sm:py-3">
+      <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-1.5 sm:gap-3">
         <div className="flex shrink-0 items-center justify-between gap-2">
           <Link
             href={`/child/${childId}`}
-            className="inline-flex min-h-touch items-center gap-1.5 rounded-pill px-2 text-xs font-extrabold text-white drop-shadow-md transition-colors duration-base hover:bg-white/15 hover:text-white sm:min-h-10 sm:gap-2 sm:px-3 sm:text-sm"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-pill px-2 text-xs font-extrabold text-white drop-shadow-md transition-colors duration-base hover:bg-white/15 hover:text-white sm:min-h-touch sm:gap-2 sm:px-3 sm:text-sm"
           >
             <span aria-hidden="true">←</span>
             Сбежать от дракона
@@ -645,7 +645,7 @@ export function BossBattle({
               aria-hidden="true"
               className="absolute -right-10 bottom-0 h-56 w-56 rounded-full bg-error/30 blur-3xl"
             />
-            <div className="relative flex items-center gap-3 p-3 sm:gap-5 sm:p-4">
+            <div className="relative flex items-center gap-3 p-2 sm:gap-5 sm:p-4">
               <motion.div
                 animate={
                   reduceMotion
@@ -667,7 +667,7 @@ export function BossBattle({
                   <BossCharacter
                     mood={bossMood}
                     imageClassName={cn(
-                      "h-40 w-40 transition-transform sm:h-56 sm:w-56",
+                      "h-36 w-36 transition-transform sm:h-56 sm:w-56",
                       dragonAnim === "hit" && "animate-hit",
                       dragonAnim === "attack" && "animate-attack",
                     )}
@@ -676,19 +676,19 @@ export function BossBattle({
               </motion.div>
 
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/90 sm:text-xs">
+                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-white/90">
                   Арена дракона
                 </p>
                 <h1 className="mt-0.5 font-display text-lg leading-tight text-white sm:mt-1 sm:text-xl">
                   {bossTitle}
                 </h1>
-                <p className="mt-0.5 truncate text-[11px] font-semibold text-white/90 sm:text-sm">
+                <p className="mt-0.5 truncate text-xs font-semibold text-white/90 sm:text-sm">
                   Остров {islandTitle} · бой {currentIndex + 1} из{" "}
                   {examples.length}
                 </p>
 
                 <div className="mt-1.5 sm:mt-2.5">
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-white/90 sm:text-xs">
+                  <div className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.14em] text-white/90">
                     <span>Здоровье дракона</span>
                     <span>{bossHp}%</span>
                   </div>
@@ -713,9 +713,9 @@ export function BossBattle({
 
         <Card
           padding="none"
-          className="flex min-h-0 flex-1 flex-col border-primary/20 bg-surface p-3 sm:p-4"
+          className="flex min-h-0 flex-1 flex-col border-primary/20 bg-surface p-2 sm:p-4"
         >
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] font-bold text-ink-muted sm:text-sm">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-bold text-ink-muted sm:text-sm">
             <span>
               Пример {currentIndex + 1} из {examples.length}
             </span>
@@ -740,8 +740,8 @@ export function BossBattle({
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col justify-center">
-            <div className="mt-2 text-center sm:mt-3">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary-active sm:text-xs">
+            <div className="mt-1 text-center sm:mt-3">
+              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary-active">
                 Атакуй дракона!
               </p>
               <p

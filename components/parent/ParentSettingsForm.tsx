@@ -56,15 +56,21 @@ function SettingSwitch({
         aria-label={label}
         onClick={() => onChange(!checked)}
         className={cn(
-          "relative mt-1 h-8 w-14 shrink-0 rounded-pill transition-colors duration-base ease-out-soft",
+          "relative mt-0.5 h-11 w-14 shrink-0 rounded-pill",
           "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30",
-          checked ? "bg-primary" : "bg-border",
         )}
       >
         <span
           aria-hidden="true"
           className={cn(
-            "absolute left-1 top-1 h-6 w-6 rounded-full bg-white shadow-soft transition-transform duration-base ease-out-soft",
+            "absolute inset-x-0 top-1/2 h-8 -translate-y-1/2 rounded-pill transition-colors duration-base ease-out-soft",
+            checked ? "bg-primary" : "bg-border",
+          )}
+        />
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute left-1 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-white shadow-soft transition-transform duration-base ease-out-soft",
             checked ? "translate-x-6" : "translate-x-0",
           )}
         />

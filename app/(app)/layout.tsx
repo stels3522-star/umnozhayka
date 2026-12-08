@@ -6,5 +6,5 @@ export default function AppLayout({
 }: {
   children: ReactNode;
 }) {
-  return <div className="flex min-h-screen flex-col">{children}</div>;
+  return <div className="flex min-h-[100dvh] flex-col">{children}</div>;
 }

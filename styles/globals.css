@@ -9,6 +9,10 @@
 @layer base {
   :root {
     color-scheme: light;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
   }
 
   *,
@@ -25,8 +29,14 @@
   }
 
   body {
-    @apply min-h-screen bg-transparent font-sans text-body text-ink antialiased;
+    @apply bg-transparent font-sans text-body text-ink antialiased;
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    min-height: 100dvh;
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
     overflow-x: hidden;
+    -webkit-touch-callout: none;
   }
 
   h1,
@@ -59,6 +69,9 @@
   [role="button"],
   a {
     touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* iOS не зумит страницу при фокусе на поле, если шрифт не меньше 16px. */
@@ -148,5 +161,47 @@
 
   .glow-pink {
     box-shadow: 0 0 20px rgba(253, 121, 168, 0.5);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Мобильная адаптация и старые iOS (12+)                             */
+/* ------------------------------------------------------------------ */
+
+/* iOS < 15.4 не знает dvh — используем высоту доступной области. */
+@supports not (height: 100dvh) {
+  .min-h-\[100dvh\] {
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+  }
+}
+
+/* iOS 12–14: backdrop-filter без префикса не поддерживается. */
+@supports not ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  .backdrop-blur,
+  .backdrop-blur-sm {
+    background-color: rgba(255, 255, 255, 0.95);
+  }
+}
+
+/* Очень старые браузеры без CSS Grid: простой одноколоночный fallback. */
+@supports not (display: grid) {
+  .grid {
+    display: block;
+  }
+
+  .grid > * {
+    margin-bottom: 1rem;
+  }
+}
+
+/* На тач-устройствах hover не должен «залипать» после касания. */
+@media (hover: none) {
+  .hover\:scale-105:hover,
+  .hover\:scale-hover:hover,
+  .hover\:-translate-y-0\.5:hover,
+  .hover\:-translate-y-1:hover,
+  .hover\:shadow-2xl:hover {
+    transform: none;
   }
 }

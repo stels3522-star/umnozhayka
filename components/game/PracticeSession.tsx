@@ -483,7 +483,7 @@ export function PracticeSession({
   }
 
   return (
-    <main className="page-shell py-8 sm:py-12">
+    <main className="page-shell py-4 sm:py-12">
       <div className="mx-auto max-w-2xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
@@ -498,12 +498,12 @@ export function PracticeSession({
           </span>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-4 sm:mt-6">
           <p className="text-sm font-bold text-ink-muted">
             Остров {islandTitle}
           </p>
           <h1 className="mt-1 font-display text-h1">Тренировка</h1>
-          <p className="mt-2 text-lg text-ink-muted">
+          <p className="mt-2 text-base text-ink-muted sm:text-lg">
             Реши примеры в удобном темпе. Таймера нет — можно
             подумать столько, сколько нужно.
           </p>
@@ -511,7 +511,7 @@ export function PracticeSession({
 
         <Card
           padding="lg"
-          className="mt-6 border-primary/20 bg-surface"
+          className="mt-4 border-primary/20 bg-surface p-4 sm:mt-6 sm:p-8"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-ink-muted">
             <span>
@@ -537,7 +537,7 @@ export function PracticeSession({
             />
           </div>
 
-          <div className="mt-8 text-center">
+          <div className="mt-6 text-center sm:mt-8">
             <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-primary-active">
               Сколько получится?
             </p>
@@ -549,7 +549,7 @@ export function PracticeSession({
             </p>
           </div>
 
-          <div className="mt-8">
+          <div className="mt-6 sm:mt-8">
             <AnswerInput
               value={answer}
               onValueChange={setAnswer}
@@ -611,7 +611,7 @@ export function PracticeSession({
           💡 Если ошибаешься — можно{" "}
           <Link
             href={`/child/${childId}/island/${multiplier}`}
-            className="font-extrabold text-primary-active hover:underline"
+            className="inline-flex min-h-touch items-center font-extrabold text-primary-active hover:underline"
           >
             повторить урок
           </Link>{" "}

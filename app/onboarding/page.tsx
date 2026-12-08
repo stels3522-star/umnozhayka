@@ -50,7 +50,7 @@ export default async function OnboardingPage() {
   }
 
   return (
-    <main className="page-shell grid min-h-screen place-items-center py-10 sm:py-14">
+    <main className="page-shell grid min-h-[100dvh] place-items-center py-10 sm:py-14">
       <div className="w-full max-w-2xl">
         <Brand />
         <OnboardingForm
