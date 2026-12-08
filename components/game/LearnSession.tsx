@@ -67,7 +67,7 @@ export function LearnSession({
 
   const total = questions.length;
   const current = questions[index];
-  const mnemonic = getMnemonic(multiplier);
+  const mnemonic = getMnemonic(Number(multiplier));
   const stars = calculateStars(firstTryCorrect, total);
   const answered = index + (status === "correct" ? 1 : 0);
 

@@ -110,7 +110,7 @@ export function IslandLesson({
     (masteredCount / TOTAL_EXAMPLES) * 100,
   );
   const islandTitle = getIslandTitle(multiplier);
-  const mnemonic = getMnemonic(multiplier);
+  const mnemonic = getMnemonic(Number(multiplier));
   const mnemonicExample = getMnemonicExample(
     multiplier,
     multiplicand,

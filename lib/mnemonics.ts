@@ -16,7 +16,7 @@ const MNEMONICS: Record<number, Mnemonic> = {
   2: {
     multiplier: 2,
     title: "Волшебное удвоение",
-    rule: "Удвоение: просто сложи число с собой",
+    rule: "Удвоение: сложи число с собой",
     explanation:
       "Умножить на 2 — значит взять число два раза. Сложи его с самим собой — и ответ готов.",
     mapHint: "Удвоение — это сложение числа с самим собой.",
@@ -92,47 +92,68 @@ const SEVEN_RHYMES: Record<number, string> = {
   10: "Семью десять — семьдесят, запомни и не спорь.",
 };
 
-export function getMnemonic(multiplier: number): Mnemonic | null {
-  return MNEMONICS[multiplier] ?? null;
+/**
+ * Приводит множитель к числу: маршрут может отдать его строкой,
+ * а таблица мнемоник индексируется числами.
+ */
+function toMultiplier(value: number | string): number | null {
+  const numeric = Number(value);
+
+  return Number.isInteger(numeric) ? numeric : null;
+}
+
+export function getMnemonic(
+  multiplier: number | string,
+): Mnemonic | null {
+  const key = toMultiplier(multiplier);
+
+  return key === null ? null : MNEMONICS[key] ?? null;
 }
 
 /** Конкретный пример к мнемонике для текущего множителя. */
 export function getMnemonicExample(
-  multiplier: number,
-  multiplicand: number,
+  multiplier: number | string,
+  multiplicand: number | string,
 ): string {
-  const result = multiplier * multiplicand;
+  const factor = Number(multiplier);
+  const value = Number(multiplicand);
 
-  switch (multiplier) {
+  if (!Number.isFinite(factor) || !Number.isFinite(value)) {
+    return "";
+  }
+
+  const result = factor * value;
+
+  switch (factor) {
     case 2:
-      return `Сложи число с собой: ${multiplicand} + ${multiplicand} = ${result}.`;
+      return `Сложи число с собой: ${value} + ${value} = ${result}.`;
     case 3:
-      return `Три одинаковые группы: ${multiplicand} + ${multiplicand} + ${multiplicand} = ${result}.`;
+      return `Три одинаковые группы: ${value} + ${value} + ${value} = ${result}.`;
     case 4: {
-      const doubled = multiplicand * 2;
+      const doubled = value * 2;
 
-      return `Сначала удвой: ${multiplicand} + ${multiplicand} = ${doubled}. Потом ещё раз: ${doubled} + ${doubled} = ${result}.`;
+      return `Сначала удвой: ${value} + ${value} = ${doubled}. Потом ещё раз: ${doubled} + ${doubled} = ${result}.`;
     }
     case 5:
       return `${result} оканчивается на ${result % 10}: ${
-        multiplicand % 2 === 0
+        value % 2 === 0
           ? "чётное число даёт 0"
           : "нечётное число даёт 5"
       }.`;
     case 6: {
-      const tripled = multiplicand * 3;
+      const tripled = value * 3;
 
-      return `Сначала ×3: ${multiplicand} × 3 = ${tripled}. Потом удвой: ${tripled} + ${tripled} = ${result}.`;
+      return `Сначала ×3: ${value} × 3 = ${tripled}. Потом удвой: ${tripled} + ${tripled} = ${result}.`;
     }
     case 7:
       return (
-        SEVEN_RHYMES[multiplicand] ??
-        `${multiplicand} × 7 = ${result}. Придумай к ответу весёлую рифму!`
+        SEVEN_RHYMES[value] ??
+        `${value} × 7 = ${result}. Придумай к ответу весёлую рифму!`
       );
     case 8: {
-      const quadrupled = multiplicand * 4;
+      const quadrupled = value * 4;
 
-      return `Сначала ×4: ${multiplicand} × 4 = ${quadrupled}. Потом удвой: ${quadrupled} + ${quadrupled} = ${result}.`;
+      return `Сначала ×4: ${value} × 4 = ${quadrupled}. Потом удвой: ${quadrupled} + ${quadrupled} = ${result}.`;
     }
     case 9: {
       const digits = String(result)
@@ -142,14 +163,14 @@ export function getMnemonicExample(
       return `${result}: ${digits.join(" + ")} = 9. Сумма цифр всегда девятка!`;
     }
     default:
-      return `${multiplier} × ${multiplicand} = ${result}.`;
+      return `${factor} × ${value} = ${result}.`;
   }
 }
 
 /** Готовая подсказка: правило плюс пример для текущего случая. */
 export function getMnemonicHint(
-  multiplier: number,
-  multiplicand: number,
+  multiplier: number | string,
+  multiplicand: number | string,
 ): string {
   const mnemonic = getMnemonic(multiplier);
   const example = getMnemonicExample(multiplier, multiplicand);

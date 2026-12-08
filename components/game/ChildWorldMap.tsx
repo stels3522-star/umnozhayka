@@ -42,7 +42,7 @@ export function ChildWorldMap({
       : totalStars > 0
         ? "excited"
         : "happy";
-  const currentMnemonic = getMnemonic(currentMultiplier);
+  const currentMnemonic = getMnemonic(Number(currentMultiplier));
 
   return (
     <main className="page-shell py-8 sm:py-12">

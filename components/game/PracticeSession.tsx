@@ -166,7 +166,7 @@ export function PracticeSession({
       ? Math.round((answered / examples.length) * 100)
       : 0;
   const islandTitle = getIslandTitle(multiplier);
-  const mnemonic = getMnemonic(multiplier);
+  const mnemonic = getMnemonic(Number(multiplier));
   const showAlyonaHint = wrongAttempts > 0 || showHint;
 
   useEffect(() => {
