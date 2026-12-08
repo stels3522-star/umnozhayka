@@ -3,6 +3,8 @@ import { Comfortaa, Nunito } from "next/font/google";
 import type { ReactNode } from "react";
 
 import AnimatedBackground from "@/components/AnimatedBackground";
+import CookieBanner from "@/components/CookieBanner";
+import Footer from "@/components/Footer";
 import InstallPrompt from "@/components/InstallPrompt";
 import { MotionProvider } from "@/components/MotionProvider";
 import { StoreHydrator } from "@/components/StoreHydrator";
@@ -96,6 +98,8 @@ export default function RootLayout({
           <StoreHydrator />
           {children}
           <InstallPrompt />
+          <Footer />
+          <CookieBanner />
         </MotionProvider>
         <SWRegister />
       </body>
