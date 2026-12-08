@@ -314,7 +314,7 @@ export default function HomePage() {
       </section>
 
       <section className="page-shell py-16">
-        <div className="relative overflow-hidden rounded-card bg-primary px-6 py-12 text-center shadow-lifted sm:px-12">
+        <div className="relative overflow-hidden rounded-card bg-purple-700 px-6 py-12 text-center shadow-lifted sm:px-12">
           <div
             aria-hidden="true"
             className="absolute -left-16 -top-20 h-56 w-56 rounded-full bg-white/10 blur-2xl"

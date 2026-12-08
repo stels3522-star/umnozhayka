@@ -242,11 +242,11 @@ export function ParentSettingsForm({
                 aria-pressed={selected}
                 onClick={() => setDailyGoal(minutes)}
                 className={cn(
-                  "min-h-touch rounded-pill border-2 px-5 font-extrabold",
+                  "min-h-touch rounded-pill border-2 px-5 font-black",
                   "transition-colors duration-base ease-out-soft",
                   "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30",
                   selected
-                    ? "border-primary bg-primary text-white"
+                    ? "border-purple-700 bg-purple-700 text-white"
                     : "border-border bg-surface text-ink hover:border-primary/40",
                 )}
               >

@@ -65,7 +65,7 @@ export default function InstallPrompt() {
     <div
       role="region"
       aria-label="Установка приложения"
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center justify-between gap-4 rounded-card bg-primary p-4 text-white shadow-lg"
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center justify-between gap-4 rounded-card bg-purple-700 p-4 text-white shadow-lg"
     >
       <div>
         <div className="font-heading text-lg font-bold">

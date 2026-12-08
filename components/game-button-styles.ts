@@ -12,7 +12,7 @@ export type GameButtonSize = "md" | "lg";
  */
 export const gameButtonBaseStyles = cn(
   "relative inline-flex min-h-touch min-w-touch select-none items-center justify-center gap-2",
-  "rounded-2xl font-display font-bold leading-none",
+  "rounded-2xl font-display font-black leading-none",
   "transition-all duration-150 ease-out",
   "hover:-translate-y-0.5 active:translate-y-1 active:shadow-none",
   "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30",
@@ -23,19 +23,21 @@ export const gameButtonBaseStyles = cn(
 
 const variantStyles: Record<GameButtonVariant, string> = {
   primary: cn(
-    "bg-purple-600 text-white shadow-[0_8px_0_#6b21a8,0_10px_20px_rgba(147,51,234,0.3)]",
-    "hover:shadow-[0_6px_0_#6b21a8,0_8px_15px_rgba(147,51,234,0.4)]",
-    "disabled:bg-purple-200 disabled:text-purple-900",
+    "bg-purple-700 text-white [text-shadow:0_2px_3px_rgba(0,0,0,0.55)] shadow-[0_8px_0_#581c87,0_10px_20px_rgba(88,28,135,0.35)]",
+    "hover:bg-purple-800 hover:shadow-[0_6px_0_#581c87,0_8px_15px_rgba(88,28,135,0.45)]",
+    "active:bg-purple-900",
+    "disabled:bg-gray-900 disabled:text-white",
   ),
   secondary: cn(
-    "bg-brand-yellow text-ink shadow-[0_6px_0_#d4a017]",
+    "bg-brand-yellow text-gray-900 shadow-[0_6px_0_#d4a017]",
     "hover:shadow-[0_4px_0_#d4a017]",
-    "disabled:bg-secondary-soft disabled:text-ink",
+    "disabled:bg-yellow-200 disabled:text-gray-900",
   ),
   danger: cn(
-    "bg-brand-red text-white shadow-[0_6px_0_#c0392b]",
-    "hover:shadow-[0_4px_0_#c0392b]",
-    "disabled:bg-error-soft disabled:text-error-text",
+    "bg-red-700 text-white [text-shadow:0_2px_3px_rgba(0,0,0,0.55)] shadow-[0_6px_0_#7f1d1d]",
+    "hover:bg-red-800 hover:shadow-[0_4px_0_#7f1d1d]",
+    "active:bg-red-900",
+    "disabled:bg-gray-900 disabled:text-white",
   ),
 };
 

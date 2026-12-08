@@ -6,8 +6,6 @@ import {
   type ReactNode,
 } from "react";
 
-import { cn } from "@/lib/utils";
-
 import { buttonVariants, type ButtonSize, type ButtonVariant } from "./button-styles";
 
 export type { ButtonSize, ButtonVariant } from "./button-styles";
@@ -92,10 +90,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           variant,
           size,
           fullWidth,
-          className: cn(
-            !loading && "disabled:opacity-60 disabled:shadow-none",
-            className,
-          ),
+          className,
         })}
         {...props}
       >
