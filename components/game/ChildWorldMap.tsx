@@ -11,6 +11,7 @@ import { ISLAND_MULTIPLIERS } from "@/lib/islands";
 import { getMnemonic } from "@/lib/mnemonics";
 import { useProgressStore } from "@/lib/store";
 import type { SubscriptionInfo } from "@/lib/subscription";
+import { useSessionTracker } from "@/lib/useSessionTracker";
 
 interface ChildWorldMapProps {
   childId: string;
@@ -30,6 +31,8 @@ export function ChildWorldMap({
   const setActiveChild = useProgressStore(
     (state) => state.setActiveChild,
   );
+
+  useSessionTracker(childId);
 
   useEffect(() => {
     setActiveChild(childId);

@@ -83,7 +83,7 @@ function ChildProgressCard({ child }: { child: ChildProfile }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="text-right">
             <p className="text-caption font-bold text-ink-muted">
               Звёзды
@@ -92,6 +92,16 @@ function ChildProgressCard({ child }: { child: ChildProfile }) {
               {stats.totalStars}
             </p>
           </div>
+          <Link
+            href={`/parent/analytics/${child.id}`}
+            className={buttonVariants({
+              size: "sm",
+              className:
+                "bg-primary-soft text-primary-active shadow-none hover:bg-primary/15 active:bg-primary/20",
+            })}
+          >
+            📊 Аналитика
+          </Link>
           <Link
             href={`/child/${child.id}`}
             className={buttonVariants({ size: "sm" })}
