@@ -318,6 +318,7 @@ export function IslandMap({
               навсегда.
             </p>
           </div>
+          {/* TODO: вернуть кнопку после подключения ЮKassa.
           <Link
             href={paywallHref}
             className={buttonVariants({
@@ -327,6 +328,10 @@ export function IslandMap({
           >
             Оформить
           </Link>
+          */}
+          <p className="text-sm font-semibold text-ink-muted">
+            Оплата подписки скоро будет доступна
+          </p>
         </div>
       ) : null}
 
