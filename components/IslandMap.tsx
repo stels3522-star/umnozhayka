@@ -227,10 +227,10 @@ export function IslandMap({
   const [reloadKey, setReloadKey] = useState(0);
 
   // Демо-профили без родителя не ограничиваем. Для реального ребёнка
-  // карта открыта только при действующей trial/active подписке.
+  // ×2 и ×3 открыты всегда, а ×4–×9 требуют действующей
+  // trial/active подписки.
   const subscriptionExpired =
     subscription !== null && !isSubscriptionActive(subscription);
-  const subscriptionActive = subscription !== null && !subscriptionExpired;
   const paywallHref = subscription
     ? `/parent/settings?parentId=${subscription.parentId}#plans`
     : "/parent/settings#plans";
@@ -287,8 +287,8 @@ export function IslandMap({
             Карта островов
           </h2>
           <p className="mt-1 max-w-xl text-sm text-ink-muted">
-            Восемь островов — от ×2 до ×9. Пройди все, чтобы стать
-            мастером умножения.
+            Восемь островов — от ×2 до ×9. ×2 и ×3 бесплатны
+            навсегда, остальные открываются по подписке.
           </p>
         </div>
 
@@ -313,8 +313,9 @@ export function IslandMap({
               Подписка истекла
             </p>
             <p className="mt-1 text-sm text-ink-muted">
-              Оформите годовую подписку за 990 ₽, чтобы открыть все
-              острова. Сейчас доступен только остров ×2.
+              Оформите годовую подписку за 990 ₽, чтобы открыть
+              острова ×4–×9. Острова ×2 и ×3 доступны бесплатно
+              навсегда.
             </p>
           </div>
           <Link
@@ -378,26 +379,17 @@ export function IslandMap({
                 multiplier,
                 currentMultiplier,
               );
-              // Без подписки оставляем только остров ×2: он всегда
-              // доступен как бесплатное знакомство с игрой.
+              // ×2 и ×3 бесплатны навсегда. Острова ×4–×9 требуют
+              // действующей trial/active подписки.
               const lockedBySubscription = !isIslandUnlocked(
                 multiplier,
                 subscription,
               );
-              let status: IslandStatus = progressStatus;
-
-              if (lockedBySubscription) {
-                status = "locked";
-              } else if (progressStatus === "locked") {
-                if (subscriptionActive) {
-                  // Действующая подписка открывает все острова, даже если
-                  // ребёнок ещё не дошёл до них по программе.
-                  status = "available";
-                } else if (subscriptionExpired) {
-                  // Без подписки ×2 остаётся бесплатным островом.
-                  status = "current";
-                }
-              }
+              const status: IslandStatus = lockedBySubscription
+                ? "locked"
+                : progressStatus === "locked"
+                  ? "available"
+                  : progressStatus;
 
               const isLocked = status === "locked";
 
@@ -481,7 +473,9 @@ export function IslandMap({
               aria-hidden="true"
               className="mt-1.5 h-3 w-3 shrink-0 rounded-full border border-ink-muted/40 bg-surface-muted"
             />
-            <span>Серый — сначала пройди предыдущий.</span>
+            <span>
+              Серый — нужна подписка или сначала пройди предыдущий.
+            </span>
           </li>
         </ul>
       </div>

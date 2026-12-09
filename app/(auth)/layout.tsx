@@ -5,9 +5,9 @@ import { Brand } from "@/components/Brand";
 import { AlyonaCharacter } from "@/components/characters/AlyonaCharacter";
 
 const BENEFITS = [
-  "10 островов и понятная карта прогресса",
+  "Острова ×2 и ×3 — бесплатно навсегда",
+  "Острова ×4–×9 — по подписке",
   "Уроки с Алёной и битвы с драконом",
-  "Звёзды, которые хочется собирать",
 ] as const;
 
 export default function AuthLayout({

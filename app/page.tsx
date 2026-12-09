@@ -10,7 +10,7 @@ import { buttonVariants } from "@/components/ui/button-styles";
 export const metadata: Metadata = {
   title: "Таблица умножения для детей",
   description:
-    "«Умножай-ка» — весёлая таблица умножения для 2–4 класса: 10 островов, уроки с Алёной, битвы с драконом и прогресс для родителей.",
+    "«Умножай-ка» — весёлая таблица умножения для 2–4 класса: 8 островов, ×2 и ×3 бесплатно навсегда, остальные по подписке.",
 };
 
 const STEPS = [
@@ -41,7 +41,7 @@ const PARENT_FEATURES = [
   "Отдельные профили для братьев и сестёр",
 ] as const;
 
-const ISLANDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+const ISLANDS = [2, 3, 4, 5, 6, 7, 8, 9] as const;
 
 export default function HomePage() {
   return (
@@ -86,9 +86,10 @@ export default function HomePage() {
           </h1>
 
           <p className="mt-5 max-w-xl text-lg text-ink sm:text-xl">
-            Алёна проведёт ребёнка по десяти островам: короткие
-            уроки, дружелюбный дракон и звёзды за каждый верный
-            ответ.
+            Алёна проведёт ребёнка по восьми островам: ×2 и ×3 —
+            бесплатно навсегда, остальные открываются по подписке.
+            Короткие уроки, дружелюбный дракон и звёзды за каждый
+            верный ответ.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -136,7 +137,7 @@ export default function HomePage() {
                 Островов
               </dt>
               <dd className="mt-1 font-heading text-2xl font-extrabold text-ink">
-                10
+                8
               </dd>
             </div>
             <div className="rounded-control border border-border/60 bg-surface/80 p-3 text-center shadow-soft">
@@ -197,11 +198,12 @@ export default function HomePage() {
                 Карта мира
               </p>
               <h2 className="mt-2 text-h2">
-                10 островов — от ×1 до ×10
+                2 острова бесплатно навсегда + 6 островов по подписке
               </h2>
               <p className="mt-2 max-w-xl text-ink-muted">
-                Каждый остров — отдельный множитель. Сначала урок,
-                потом битва и звёзды за старание.
+                Начни с ×2 и ×3 бесплатно, открой остальные за
+                990 ₽/год. Каждый остров — отдельный множитель:
+                сначала урок, потом битва и звёзды за старание.
               </p>
             </div>
             <Link
@@ -303,7 +305,7 @@ export default function HomePage() {
                   <div className="h-full w-3/4 rounded-pill bg-secondary" />
                 </div>
                 <p className="mt-2 text-sm text-ink-muted">
-                  Освоено 6 из 10 островов · точность 92%
+                  Освоено 6 из 8 островов · точность 92%
                 </p>
               </div>
 
@@ -318,7 +320,7 @@ export default function HomePage() {
                   <div className="h-full w-1/2 rounded-pill bg-success" />
                 </div>
                 <p className="mt-2 text-sm text-ink-muted">
-                  Освоено 4 из 10 островов · точность 84%
+                  Освоено 4 из 8 островов · точность 84%
                 </p>
               </div>
             </div>

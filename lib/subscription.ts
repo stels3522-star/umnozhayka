@@ -42,20 +42,26 @@ export function isSubscriptionActive(
   );
 }
 
-/** Бесплатный остров, доступный даже без действующей подписки. */
-export const FREE_ISLAND_MULTIPLIER = 2;
+/** Бесплатные острова ×2 и ×3 доступны даже без подписки. */
+export const FREE_ISLAND_MAX_MULTIPLIER = 3;
+
+/** Остров входит в бесплатную демо-часть (×2 и ×3). */
+export function isFreeIsland(multiplier: number): boolean {
+  return multiplier <= FREE_ISLAND_MAX_MULTIPLIER;
+}
 
 /**
  * Открыт ли остров при данной подписке.
  *
  * `null` — демо-профиль без родителя: ограничений нет.
- * Иначе без действующей trial/active подписки открыт только ×2.
+ * Иначе ×2 и ×3 открыты всегда, а ×4–×9 требуют действующей
+ * trial/active подписки.
  */
 export function isIslandUnlocked(
   multiplier: number,
   subscription: SubscriptionInfo | null,
 ): boolean {
-  if (multiplier === FREE_ISLAND_MULTIPLIER) return true;
+  if (isFreeIsland(multiplier)) return true;
   if (subscription === null) return true;
 
   return isSubscriptionActive(subscription);

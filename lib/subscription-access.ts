@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import {
-  FREE_ISLAND_MULTIPLIER,
+  isFreeIsland,
   isIslandUnlocked,
 } from "@/lib/subscription";
 import { isUuid } from "@/lib/utils";
@@ -10,15 +10,15 @@ import { isUuid } from "@/lib/utils";
 /**
  * Серверная проверка доступа к острову.
  *
- * Демо-профили (не UUID) и бесплатный остров ×2 открыты всегда.
+ * Демо-профили (не UUID) и бесплатные острова ×2–×3 открыты всегда.
  * Для реального ребёнка без действующей trial/active подписки
- * остальные острова перенаправляют на оформление подписки.
+ * острова ×4–×9 перенаправляют на оформление подписки.
  */
 export async function requireIslandAccess(
   childId: string,
   multiplier: number,
 ): Promise<void> {
-  if (multiplier === FREE_ISLAND_MULTIPLIER) return;
+  if (isFreeIsland(multiplier)) return;
   if (!isUuid(childId)) return;
 
   const child = await prisma.child.findUnique({

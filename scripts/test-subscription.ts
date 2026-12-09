@@ -43,7 +43,7 @@ const SCENARIOS: readonly Scenario[] = [
     key: "A",
     status: "expired",
     expiresAt: new Date("2026-01-01T00:00:00.000Z"),
-    expected: [2],
+    expected: [2, 3],
   },
   {
     key: "B",
@@ -78,7 +78,7 @@ function sameIslands(
 function formatIslands(islands: readonly number[]): string {
   if (islands.length === 0) return "нет";
   if (sameIslands(islands, ISLANDS)) return "×2–×9";
-  if (sameIslands(islands, [2])) return "только ×2";
+  if (sameIslands(islands, [2, 3])) return "только ×2–×3";
 
   return islands.map((multiplier) => `×${multiplier}`).join(", ");
 }
