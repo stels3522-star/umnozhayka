@@ -91,7 +91,7 @@ export default function HomePage() {
             ответ.
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <span className="glow-purple flex rounded-2xl">
               <Link
                 href="/register"
@@ -113,6 +113,19 @@ export default function HomePage() {
                 })}
               >
                 Войти
+              </Link>
+            </span>
+            <span className="glow-yellow flex rounded-2xl">
+              <Link
+                href="/pin"
+                aria-label="Вход для ребёнка по PIN-коду"
+                className={gameButtonVariants({
+                  variant: "secondary",
+                  size: "lg",
+                  fullWidth: true,
+                })}
+              >
+                Я ребёнок
               </Link>
             </span>
           </div>

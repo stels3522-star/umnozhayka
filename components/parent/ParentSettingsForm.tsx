@@ -146,6 +146,14 @@ export function ParentSettingsForm({
 
   const [pendingReset, setPendingReset] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [pinResetting, setPinResetting] = useState<string | null>(
+    null,
+  );
+  const [pinValues, setPinValues] = useState<Record<string, string>>(
+    {},
+  );
+  const [pinMessage, setPinMessage] = useState("");
+  const [pinError, setPinError] = useState("");
   const [activating, setActivating] = useState(false);
   const [activationNotice, setActivationNotice] = useState("");
   const [activationError, setActivationError] = useState("");
@@ -155,6 +163,56 @@ export function ParentSettingsForm({
     resetChildProgress(childId);
     setPendingReset(null);
     setNotice(`Прогресс ${childName} сброшен. Можно начинать заново.`);
+  }
+
+  async function handlePinReset(childId: string, childName: string) {
+    setPinResetting(childId);
+    setPinError("");
+    setPinMessage("");
+
+    try {
+      const response = await fetch(
+        `/api/children/${childId}/reset-pin`,
+        { method: "POST" },
+      );
+
+      const data: unknown = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const message =
+          data &&
+          typeof data === "object" &&
+          "error" in data &&
+          typeof data.error === "string"
+            ? data.error
+            : "Не удалось сбросить PIN. Попробуйте ещё раз.";
+
+        throw new Error(message);
+      }
+
+      const pin =
+        data &&
+        typeof data === "object" &&
+        "pin" in data &&
+        typeof data.pin === "string"
+          ? data.pin
+          : null;
+
+      if (!pin) {
+        throw new Error("Сервер не вернул новый PIN.");
+      }
+
+      setPinValues((current) => ({ ...current, [childId]: pin }));
+      setPinMessage(`Новый PIN для ${childName}: ${pin}`);
+    } catch (error) {
+      setPinError(
+        error instanceof Error
+          ? error.message
+          : "Не удалось сбросить PIN. Попробуйте ещё раз.",
+      );
+    } finally {
+      setPinResetting(null);
+    }
   }
 
   function handleSoundChange(enabled: boolean) {
@@ -377,45 +435,70 @@ export function ParentSettingsForm({
         </p>
 
         <div className="mt-5 space-y-3">
-          {initialChildren.map((child) => (
-            <div
-              key={child.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-border/70 bg-surface-muted/60 p-4"
-            >
-              <div>
-                <p className="font-extrabold text-ink">{child.name}</p>
-                <p className="text-sm text-ink-muted">
-                  Сбросить звёзды и историю ответов
-                </p>
-              </div>
+          {initialChildren.map((child) => {
+            const pin = pinValues[child.id] ?? child.pin ?? null;
 
-              {pendingReset === child.id ? (
+            return (
+              <div
+                key={child.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-border/70 bg-surface-muted/60 p-4"
+              >
+                <div>
+                  <p className="font-extrabold text-ink">{child.name}</p>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    PIN для входа:{" "}
+                    <span className="font-heading text-base font-extrabold tracking-[0.18em] text-ink">
+                      {pin ?? "не задан"}
+                    </span>
+                  </p>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    Сбросить звёзды и историю ответов
+                  </p>
+                </div>
+
                 <div className="flex flex-wrap gap-2">
                   <Button
                     size="sm"
-                    onClick={() => handleReset(child.id, child.name)}
-                  >
-                    Точно сбросить
-                  </Button>
-                  <Button
-                    size="sm"
                     variant="secondary"
-                    onClick={() => setPendingReset(null)}
+                    loading={pinResetting === child.id}
+                    onClick={() =>
+                      handlePinReset(child.id, child.name)
+                    }
                   >
-                    Отмена
+                    Сбросить PIN
                   </Button>
+
+                  {pendingReset === child.id ? (
+                    <>
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          handleReset(child.id, child.name)
+                        }
+                      >
+                        Точно сбросить
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setPendingReset(null)}
+                      >
+                        Отмена
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setPendingReset(child.id)}
+                    >
+                      Сбросить
+                    </Button>
+                  )}
                 </div>
-              ) : (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => setPendingReset(child.id)}
-                >
-                  Сбросить
-                </Button>
-              )}
-            </div>
-          ))}
+              </div>
+            );
+          })}
 
           {initialChildren.length === 0 ? (
             <p className="rounded-control border border-dashed border-border bg-surface-muted/40 p-4 text-sm text-ink-muted">
@@ -427,9 +510,12 @@ export function ParentSettingsForm({
 
         <p
           aria-live="polite"
-          className="mt-4 min-h-5 text-sm font-semibold text-success-text"
+          className={cn(
+            "mt-4 min-h-5 text-sm font-semibold",
+            pinError ? "text-error-text" : "text-success-text",
+          )}
         >
-          {notice}
+          {pinError || pinMessage || notice}
         </p>
       </Card>
     </div>

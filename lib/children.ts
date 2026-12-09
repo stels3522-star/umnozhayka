@@ -12,6 +12,7 @@ export interface ChildSummary {
   totalStars: number | null;
   currentMultiplier: number | null;
   createdAt: string | null;
+  pin?: string | null;
 }
 
 interface ChildRecord {
@@ -23,6 +24,7 @@ interface ChildRecord {
   totalStars: number | null;
   currentMultiplier: number | null;
   createdAt: Date | string | null;
+  pin?: string | null;
 }
 
 const AVATAR_ACCENTS: Record<string, Accent> = {
@@ -53,6 +55,7 @@ export function serializeChild(child: ChildRecord): ChildSummary {
       child.createdAt instanceof Date
         ? child.createdAt.toISOString()
         : child.createdAt,
+    pin: child.pin ?? null,
   };
 }
 

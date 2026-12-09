@@ -29,6 +29,7 @@ const CHILD_SELECT = {
   totalStars: true,
   currentMultiplier: true,
   createdAt: true,
+  pin: true,
 } as const;
 
 export default async function ParentSettingsPage({

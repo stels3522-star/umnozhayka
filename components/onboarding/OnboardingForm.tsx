@@ -22,7 +22,13 @@ interface OnboardingFormProps {
 interface CreateChildResponse {
   success?: boolean;
   childId?: unknown;
+  pin?: unknown;
   error?: unknown;
+}
+
+interface CreatedPin {
+  childName: string;
+  pin: string;
 }
 
 function readError(data: unknown): string | null {
@@ -48,6 +54,16 @@ function readChildId(data: unknown): string | null {
   return typeof childId === "string" ? childId : null;
 }
 
+function readPin(data: unknown): string | null {
+  if (!data || typeof data !== "object" || !("pin" in data)) {
+    return null;
+  }
+
+  const pin = (data as CreateChildResponse).pin;
+
+  return typeof pin === "string" ? pin : null;
+}
+
 export function OnboardingForm({
   parentName,
   initialChildren,
@@ -58,6 +74,7 @@ export function OnboardingForm({
   const [age, setAge] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [createdPin, setCreatedPin] = useState<CreatedPin | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -99,10 +116,15 @@ export function OnboardingForm({
       }
 
       const childId = readChildId(data);
+      const pin = readPin(data);
 
       if (!childId) {
         setError("Не удалось добавить ребёнка. Попробуйте ещё раз.");
         return;
+      }
+
+      if (pin) {
+        setCreatedPin({ childName: name.trim(), pin });
       }
 
       setChildren((current) => [
@@ -238,6 +260,48 @@ export function OnboardingForm({
           >
             Перейти к карте
           </Link>
+        </div>
+      ) : null}
+
+      {createdPin ? (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-gray-900/60 p-4 backdrop-blur-sm"
+          role="presentation"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="child-pin-title"
+            className="w-full max-w-md rounded-card border-2 border-primary/30 bg-surface p-6 text-center shadow-lifted sm:p-8"
+          >
+            <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-primary-active">
+              Профиль создан
+            </p>
+            <h2 id="child-pin-title" className="mt-2 text-h2">
+              PIN-код для {createdPin.childName}
+            </h2>
+
+            <p className="mt-5 rounded-control bg-primary-soft px-4 py-5 font-heading text-4xl font-extrabold tracking-[0.3em] text-primary-active">
+              {createdPin.pin}
+            </p>
+
+            <p className="mt-4 text-sm text-ink-muted">
+              Запишите его — ребёнок будет входить по этому коду. PIN
+              также можно посмотреть в родительском кабинете или
+              сбросить.
+            </p>
+
+            <GameButton
+              type="button"
+              size="lg"
+              fullWidth
+              className="mt-6"
+              autoFocus
+              onClick={() => setCreatedPin(null)}
+            >
+              Понятно
+            </GameButton>
+          </div>
         </div>
       ) : null}
     </Card>

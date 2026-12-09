@@ -26,6 +26,7 @@ model Child {
   avatarKey         String?      @map("avatar_key")
   grade             Int?
   age               Int?
+  pin               String?      @unique
   totalStars        Int?         @default(0) @map("total_stars")
   currentMultiplier Int?         @default(2) @map("current_multiplier")
   createdAt         DateTime?    @default(now()) @map("created_at") @db.Timestamptz(6)

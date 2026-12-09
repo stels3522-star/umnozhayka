@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 
 import { getParentIdFromCookies } from "@/lib/parent-auth";
+import {
+  generatePin,
+  isUniqueConstraintError,
+  PIN_GENERATION_ATTEMPTS,
+} from "@/lib/pin";
 import { prisma } from "@/lib/prisma";
 import { isUuid } from "@/lib/utils";
 
@@ -9,6 +14,42 @@ const MAX_CHILDREN = 5;
 interface CreateChildBody {
   name?: unknown;
   age?: unknown;
+}
+
+interface CreateChildResult {
+  id: string;
+  pin: string;
+}
+
+/**
+ * Создаёт ребёнка с уникальным PIN. Если случайный PIN уже занят,
+ * пробуем ещё раз — уникальность гарантирует индекс в БД.
+ */
+async function createChildWithPin(
+  parentId: string,
+  name: string,
+  age: number,
+): Promise<CreateChildResult> {
+  for (let attempt = 0; attempt < PIN_GENERATION_ATTEMPTS; attempt += 1) {
+    const pin = generatePin();
+
+    try {
+      const child = await prisma.child.create({
+        data: { parentId, name, age, pin },
+        select: { id: true },
+      });
+
+      return { id: child.id, pin };
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        continue;
+      }
+
+      throw error;
+    }
+  }
+
+  throw new Error("Не удалось сгенерировать уникальный PIN.");
 }
 
 export async function POST(request: Request) {
@@ -77,16 +118,13 @@ export async function POST(request: Request) {
       );
     }
 
-    const child = await prisma.child.create({
-      data: {
-        parentId: parent.id,
-        name,
-        age,
-      },
-      select: { id: true },
-    });
+    const child = await createChildWithPin(parent.id, name, age);
 
-    return NextResponse.json({ success: true, childId: child.id });
+    return NextResponse.json({
+      success: true,
+      childId: child.id,
+      pin: child.pin,
+    });
   } catch (error) {
     console.error("Error creating child:", error);
 
