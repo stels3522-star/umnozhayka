@@ -23,6 +23,12 @@ import { cn } from "@/lib/utils";
 
 const GOAL_OPTIONS = [10, 15, 20, 30] as const;
 
+/**
+ * ЮKassa ещё не подключена. Кнопку оплаты временно не показываем,
+ * но обработчик и разметку оставляем — вернуть можно флагом true.
+ */
+const PAYMENTS_ENABLED = false;
+
 const EXPIRES_FORMATTER = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric",
   month: "long",
@@ -394,24 +400,33 @@ export function ParentSettingsForm({
             ))}
           </ul>
 
-          <div className="mt-7 flex flex-wrap items-center gap-4">
-            <GameButton
-              size="lg"
-              loading={activating}
-              onClick={handleActivate}
-            >
-              Оформить за 990 ₽
-            </GameButton>
-            <p
-              aria-live="polite"
-              className={cn(
-                "text-sm font-semibold",
-                activationError ? "text-error-text" : "text-success-text",
-              )}
-            >
-              {activationError || activationNotice}
+          {PAYMENTS_ENABLED ? (
+            <div className="mt-7 flex flex-wrap items-center gap-4">
+              <GameButton
+                size="lg"
+                loading={activating}
+                onClick={handleActivate}
+              >
+                Оформить за 990 ₽
+              </GameButton>
+              <p
+                aria-live="polite"
+                className={cn(
+                  "text-sm font-semibold",
+                  activationError ? "text-error-text" : "text-success-text",
+                )}
+              >
+                {activationError || activationNotice}
+              </p>
+            </div>
+          ) : (
+            /* TODO: вернуть кнопку после подключения ЮKassa
+               (переключить PAYMENTS_ENABLED на true). */
+            <p className="mt-7 text-sm font-semibold text-ink-muted">
+              Оплата подписки скоро будет доступна. Следите за
+              обновлениями.
             </p>
-          </div>
+          )}
         </Card>
       </section>
 

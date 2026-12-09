@@ -241,12 +241,18 @@ export function ParentDashboard({
               {YEARLY_PLAN.description}
             </p>
           </div>
+          {/* TODO: вернуть кнопку после подключения ЮKassa.
           <Link
             href="/parent/settings#plans"
             className={buttonVariants({ size: "sm" })}
           >
             Оформить за 990 ₽
           </Link>
+          */}
+          <p className="max-w-xs text-sm font-semibold text-ink-muted">
+            Оплата подписки скоро будет доступна. Следите за
+            обновлениями.
+          </p>
         </div>
       </Card>
 
