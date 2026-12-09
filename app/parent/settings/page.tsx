@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Настройки подписки",
   description:
-    "Ежедневная цель, звуки, отчёты и годовая подписка семьи в «Умножай-ке».",
+    "Ежедневная цель, звуки и годовая подписка семьи в «Умножай-ке».",
 };
 
 interface ParentSettingsPageProps {

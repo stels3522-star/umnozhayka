@@ -84,5 +84,4 @@ export interface BattleResult {
 export interface ParentSettings {
   dailyGoalMinutes: number;
   soundEnabled: boolean;
-  emailReports: boolean;
 }

@@ -130,15 +130,9 @@ export function ParentSettingsForm({
   const soundEnabled = useSettingsStore(
     (state) => state.soundEnabled,
   );
-  const emailReports = useSettingsStore(
-    (state) => state.emailReports,
-  );
   const setDailyGoal = useSettingsStore((state) => state.setDailyGoal);
   const setSoundPreference = useSettingsStore(
     (state) => state.setSoundEnabled,
-  );
-  const setEmailReports = useSettingsStore(
-    (state) => state.setEmailReports,
   );
   const resetChildProgress = useProgressStore(
     (state) => state.resetChildProgress,
@@ -326,12 +320,6 @@ export function ParentSettingsForm({
             description="Мягкие звуки правильных ответов и побед."
             checked={soundEnabled}
             onChange={handleSoundChange}
-          />
-          <SettingSwitch
-            label="Отчёт на почту"
-            description="Короткая сводка успехов ребёнка раз в неделю."
-            checked={emailReports}
-            onChange={setEmailReports}
           />
         </div>
       </Card>
