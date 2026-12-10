@@ -43,6 +43,31 @@ DATABASE_URL=postgresql://user:password@localhost:5432/umnozhayka
 
 Схема применяется командой `npx prisma db push`.
 
+## Production
+
+Приложение развёрнуто на сервере `152.228.118.129`:
+
+- **Домен:** https://umnozhayka.darkzone35.ru
+- **Каталог:** `/var/www/umnozhayka`
+- **PM2-процесс:** `umnozhayka` на порту `3001`
+- **Nginx:** `/etc/nginx/sites-available/umnozhayka`
+- **SSL:** Let's Encrypt, сертификат `umnozhayka.darkzone35.ru`
+
+Обновление после `git push`:
+
+```bash
+cd /var/www/umnozhayka
+git pull
+npm ci
+npx prisma generate
+npm run build
+pm2 restart umnozhayka
+```
+
+Секреты (`DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`) хранятся в
+`/var/www/umnozhayka/.env.production` и не коммитятся. Клиент Prisma нужно
+генерировать перед сборкой — иначе TypeScript не видит типы моделей.
+
 ## Скрипты
 
 | Команда             | Что делает                          |
