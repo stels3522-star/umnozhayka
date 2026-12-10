@@ -4,17 +4,25 @@ import { ParentSettingsForm } from "@/components/parent/ParentSettingsForm";
 import { serializeChild, type ChildSummary } from "@/lib/children";
 import { getParentIdFromCookies } from "@/lib/parent-auth";
 import { prisma } from "@/lib/prisma";
+import { createPageMetadata } from "@/lib/seo";
 import type { SubscriptionInfo } from "@/lib/subscription";
 import { findSubscriptionParent } from "@/lib/subscription-server";
 import { isUuid } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Настройки подписки",
+export const metadata: Metadata = createPageMetadata({
+  title: "Настройки семьи — Умножай-ка",
   description:
-    "Ежедневная цель, звуки и годовая подписка семьи в «Умножай-ке».",
-};
+    "Ежедневная цель, звуки, подписка и управление прогрессом детей.",
+  path: "/parent/settings",
+  keywords: [
+    "настройки семьи",
+    "подписка на тренажёр",
+    "ежедневная цель",
+    "таблица умножения",
+  ],
+});
 
 interface ParentSettingsPageProps {
   searchParams: Promise<{ parentId?: string }>;

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -5,6 +6,14 @@ import { getChildIdFromCookies } from "@/lib/child-auth";
 import { getParentIdFromCookies } from "@/lib/parent-auth";
 import { prisma } from "@/lib/prisma";
 import { isUuid } from "@/lib/utils";
+
+/** Все страницы профиля ребёнка приватны и не должны попадать в индекс. */
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 interface ChildLayoutProps {
   children: ReactNode;

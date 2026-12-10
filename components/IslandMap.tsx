@@ -407,46 +407,48 @@ export function IslandMap({
                   )}
                   style={{ animationDelay: `${index * 40}ms` }}
                 >
-                  {lockedBySubscription ? (
-                    <Link
-                      href={paywallHref}
-                      onClick={playClick}
-                      title="Оформите подписку, чтобы открыть остров"
-                      aria-label={`Остров ${getIslandName(multiplier)}, ×${multiplier}: закрыт. Оформить подписку`}
-                      className="block h-full rounded-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
-                    >
-                      <IslandTile
-                        multiplier={multiplier}
-                        status={status}
-                      />
-                    </Link>
-                  ) : isLocked ? (
-                    <div
-                      aria-disabled="true"
-                      title="Сначала пройди предыдущий остров"
-                      className="h-full cursor-not-allowed"
-                    >
-                      <IslandTile
-                        multiplier={multiplier}
-                        status={status}
-                      />
-                    </div>
-                  ) : (
-                    <Link
-                      href={`/child/${childId}/island/${multiplier}`}
-                      onClick={playClick}
-                      aria-label={`Остров ${getIslandName(multiplier)}, ×${multiplier}: ${STATUS_LABELS[status].toLowerCase()}`}
-                      aria-current={
-                        status === "current" ? "step" : undefined
-                      }
-                      className="block h-full rounded-card transition-transform duration-200 ease-out hover:-translate-y-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                    >
-                      <IslandTile
-                        multiplier={multiplier}
-                        status={status}
-                      />
-                    </Link>
-                  )}
+                  <article className="h-full">
+                    {lockedBySubscription ? (
+                      <Link
+                        href={paywallHref}
+                        onClick={playClick}
+                        title="Оформите подписку, чтобы открыть остров"
+                        aria-label={`Остров ${getIslandName(multiplier)}, ×${multiplier}: закрыт. Оформить подписку`}
+                        className="block h-full rounded-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
+                      >
+                        <IslandTile
+                          multiplier={multiplier}
+                          status={status}
+                        />
+                      </Link>
+                    ) : isLocked ? (
+                      <div
+                        aria-disabled="true"
+                        title="Сначала пройди предыдущий остров"
+                        className="h-full cursor-not-allowed"
+                      >
+                        <IslandTile
+                          multiplier={multiplier}
+                          status={status}
+                        />
+                      </div>
+                    ) : (
+                      <Link
+                        href={`/child/${childId}/island/${multiplier}`}
+                        onClick={playClick}
+                        aria-label={`Остров ${getIslandName(multiplier)}, ×${multiplier}: ${STATUS_LABELS[status].toLowerCase()}`}
+                        aria-current={
+                          status === "current" ? "step" : undefined
+                        }
+                        className="block h-full rounded-card transition-transform duration-200 ease-out hover:-translate-y-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                      >
+                        <IslandTile
+                          multiplier={multiplier}
+                          status={status}
+                        />
+                      </Link>
+                    )}
+                  </article>
                 </li>
               );
             })}

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AppHeader } from "@/components/AppHeader";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 export default function ParentLayout({
   children,
@@ -10,7 +11,10 @@ export default function ParentLayout({
   return (
     <>
       <AppHeader active="parent" />
-      <main className="page-shell py-10 sm:py-14">{children}</main>
+      <main className="page-shell py-10 sm:py-14">
+        <Breadcrumbs />
+        {children}
+      </main>
     </>
   );
 }

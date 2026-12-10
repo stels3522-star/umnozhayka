@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 import type { Emotion } from "@/types";
@@ -26,6 +27,8 @@ interface AlyonaCharacterProps {
   className?: string;
   /** Размер самого изображения, если нужен нестандартный. */
   imageClassName?: string;
+  /** Для изображения первого экрана: отключает ленивую загрузку. */
+  priority?: boolean;
 }
 
 /**
@@ -38,6 +41,7 @@ export function AlyonaCharacter({
   size = "md",
   className,
   imageClassName,
+  priority = false,
 }: AlyonaCharacterProps) {
   const reduceMotion = useReducedMotion();
 
@@ -53,9 +57,13 @@ export function AlyonaCharacter({
           : { duration: 4.5, repeat: Infinity, ease: "easeInOut" }
       }
     >
-      <img
+      <Image
         src="/alyona.png"
-        alt="Алёна"
+        alt="Алёна — наставница в фиолетовом платье с волшебной палочкой"
+        width={384}
+        height={384}
+        priority={priority}
+        sizes="(max-width: 640px) 96px, 192px"
         className={cn(
           "w-16 h-16 max-w-none object-contain drop-shadow-lg",
           SIZE_STYLES[size],

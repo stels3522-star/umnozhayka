@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Политика конфиденциальности",
+import { createPageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = createPageMetadata({
+  title: "Политика конфиденциальности — Умножай-ка",
   description:
     "Политика конфиденциальности сервиса «Умножай-ка»: обработка персональных данных в соответствии с 152-ФЗ, включая данные несовершеннолетних.",
-};
+  path: "/privacy",
+  keywords: [
+    "политика конфиденциальности",
+    "персональные данные",
+    "152-ФЗ",
+    "Умножай-ка",
+  ],
+});
 
 const lastUpdated = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "Europe/Moscow",
@@ -203,7 +212,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section className="space-y-4 mt-12 pt-6 border-t-2 border-purple-200">
+            <div className="space-y-4 mt-12 pt-6 border-t-2 border-purple-200">
               <p className="text-gray-600">
                 <strong>Дата последнего обновления:</strong> {lastUpdated}
               </p>
@@ -211,7 +220,7 @@ export default function PrivacyPage() {
                 <strong>Контакты оператора:</strong> ИП Радченков И.В., email:
                 project1975@list.ru
               </p>
-            </section>
+            </div>
           </div>
         </div>
       </div>

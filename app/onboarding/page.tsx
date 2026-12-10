@@ -6,15 +6,18 @@ import { OnboardingForm } from "@/components/onboarding/OnboardingForm";
 import { serializeChild } from "@/lib/children";
 import { getParentIdFromCookies } from "@/lib/parent-auth";
 import { prisma } from "@/lib/prisma";
+import { createPageMetadata } from "@/lib/seo";
 import { isUuid } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Профили детей",
+export const metadata: Metadata = createPageMetadata({
+  title: "Профили детей — Умножай-ка",
   description:
     "Добавьте первый профиль ребёнка, чтобы начать путешествие по островам умножения.",
-};
+  path: "/onboarding",
+  noindex: true,
+});
 
 const CHILD_SELECT = {
   id: true,

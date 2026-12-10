@@ -1,20 +1,22 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import { cn } from "@/lib/utils";
+
+const ActivityChart = dynamic(() => import("./ActivityChart"), {
+  ssr: false,
+  loading: () => (
+    <div
+      aria-hidden="true"
+      className="h-full w-full animate-pulse rounded-control bg-surface-muted"
+    />
+  ),
+});
 
 interface IslandAnalytics {
   multiplier: number;
@@ -56,11 +58,6 @@ function formatDuration(minutes: number): string {
   if (minutes < 60) return `${minutes} мин`;
 
   return `${Math.floor(minutes / 60)} ч ${minutes % 60} мин`;
-}
-
-function formatChartDate(value: string): string {
-  // YYYY-MM-DD → DD.MM
-  return `${value.slice(8, 10)}.${value.slice(5, 7)}`;
 }
 
 function mistakesWord(count: number): string {
@@ -212,7 +209,7 @@ export function ChildAnalytics({ childId }: ChildAnalyticsProps) {
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         {STAT_CARDS.map((card, index) => (
-          <div
+          <article
             key={card.label}
             className={cn(
               "rounded-card bg-gradient-to-br p-6 text-white shadow-card",
@@ -228,7 +225,7 @@ export function ChildAnalytics({ childId }: ChildAnalyticsProps) {
             <p className="mt-1 text-sm text-white/70">
               {statHints[index]}
             </p>
-          </div>
+          </article>
         ))}
       </div>
 
@@ -245,48 +242,7 @@ export function ChildAnalytics({ childId }: ChildAnalyticsProps) {
 
         {hasActivity ? (
           <div className="mt-5 h-[260px] w-full">
-            {mounted ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart
-                  data={data.dailyActivity}
-                  margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="#E5E7EB"
-                  />
-                  <XAxis
-                    dataKey="date"
-                    tick={{ fontSize: 12 }}
-                    tickFormatter={formatChartDate}
-                    minTickGap={24}
-                  />
-                  <YAxis
-                    allowDecimals={false}
-                    tick={{ fontSize: 12 }}
-                    width={40}
-                  />
-                  <Tooltip
-                    formatter={(value) => [
-                      `${String(value)} мин`,
-                      "Время",
-                    ]}
-                    labelFormatter={(label) =>
-                      formatChartDate(String(label))
-                    }
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="minutes"
-                    name="Минуты"
-                    stroke="#6C5CE7"
-                    strokeWidth={3}
-                    dot={{ r: 3 }}
-                    activeDot={{ r: 5 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            ) : null}
+            {mounted ? <ActivityChart data={data.dailyActivity} /> : null}
           </div>
         ) : (
           <p className="py-12 text-center text-ink-muted">

@@ -267,10 +267,9 @@ export function ParentDashboard({
 
         <div className="mt-5 space-y-5">
           {initialChildren.map((child, index) => (
-            <ChildProgressCard
-              key={child.id}
-              child={toChildProfile(child, index)}
-            />
+            <article key={child.id}>
+              <ChildProgressCard child={toChildProfile(child, index)} />
+            </article>
           ))}
 
           {initialChildren.length === 0 ? (

@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
@@ -55,9 +56,12 @@ export function BossCharacter({
               : { duration: 4, repeat: Infinity, ease: "easeInOut" }
       }
     >
-      <img
+      <Image
         src="/dragon.png"
-        alt="Дракон"
+        alt="Дракон Нехочуха — противник в битве"
+        width={384}
+        height={384}
+        sizes="(max-width: 640px) 128px, 192px"
         className={cn(
           "w-32 h-32 max-w-none object-contain drop-shadow-lg mx-auto",
           imageClassName,

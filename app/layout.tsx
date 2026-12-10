@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Comfortaa, Nunito } from "next/font/google";
+import { Comfortaa, Nunito, Russo_One } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
 import AnimatedBackground from "@/components/AnimatedBackground";
@@ -8,6 +9,12 @@ import Footer from "@/components/Footer";
 import InstallPrompt from "@/components/InstallPrompt";
 import { MotionProvider } from "@/components/MotionProvider";
 import { StoreHydrator } from "@/components/StoreHydrator";
+import {
+  OG_IMAGE_ALT,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 
 import SWRegister from "./sw-register";
 
@@ -25,22 +32,85 @@ const comfortaa = Comfortaa({
   display: "swap",
 });
 
+/**
+ * Fredoka One снят с витрины Google Fonts (заменён вариативным Fredoka),
+ * поэтому храним точный оригинал локально и раздаём через next/font.
+ * Это сохраняет текущий вид заголовков и убирает внешний запрос.
+ */
+const fredokaOne = localFont({
+  src: "./fonts/FredokaOne-Regular.ttf",
+  weight: "400",
+  style: "normal",
+  variable: "--font-fredoka",
+  display: "swap",
+  preload: true,
+});
+
+/** Russo One подхватывает кириллицу там, где в Fredoka One нет глифов. */
+const russoOne = Russo_One({
+  subsets: ["latin", "cyrillic"],
+  weight: "400",
+  variable: "--font-russo",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Умножай-ка — таблица умножения для детей",
+    default:
+      "Умножай-ка — таблица умножения для детей 2-4 класса | Учить онлайн",
     template: "%s — Умножай-ка",
   },
-  description:
-    "Игровая таблица умножения для 2–4 класса: 8 островов, ×2 и ×3 бесплатно навсегда, остальные по подписке.",
-  applicationName: "Умножай-ка",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   keywords: [
     "таблица умножения",
-    "детское приложение",
-    "математика для детей",
-    "тренажёр умножения",
+    "учить таблицу умножения",
+    "таблица умножения для детей",
+    "онлайн тренажер",
     "2 класс",
     "3 класс",
+    "4 класс",
+    "умножение",
+    "математика для детей",
   ],
+  authors: [{ name: "Игорь Радченков" }],
+  creator: "Игорь Радченков",
+  publisher: "ИП Радченков И.В.",
+  category: "education",
+  openGraph: {
+    type: "website",
+    locale: "ru_RU",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: "Умножай-ка — таблица умножения для детей 2-4 класса",
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: OG_IMAGE_ALT,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Умножай-ка — таблица умножения для детей 2-4 класса",
+    description: SITE_DESCRIPTION,
+    images: ["/og-image.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   manifest: "/manifest.json",
   icons: {
     icon: [
@@ -75,24 +145,56 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${SITE_URL}/#organization`,
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo.png`,
+  description: "Интерактивная таблица умножения для детей 2-4 класса",
+  email: "project1975@list.ru",
+  founder: {
+    "@type": "Person",
+    name: "Игорь Радченков",
+  },
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  name: SITE_NAME,
+  url: SITE_URL,
+  inLanguage: "ru-RU",
+  publisher: { "@id": `${SITE_URL}/#organization` },
+  potentialAction: {
+    "@type": "SearchAction",
+    target: `${SITE_URL}/search?q={search_term_string}`,
+    "query-input": "required name=search_term_string",
+  },
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
     <html
       lang="ru"
-      className={`${nunito.variable} ${comfortaa.variable}`}
+      className={`${nunito.variable} ${comfortaa.variable} ${fredokaOne.variable} ${russoOne.variable}`}
     >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
+        {/* Логотип нужен шапке на каждой странице — грузим заранее. */}
+        <link rel="preload" href="/logo.png" as="image" type="image/png" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd),
+          }}
         />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Russo+One&family=Nunito:wght@400;600;700;800&display=swap"
-          rel="stylesheet"
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
       </head>
       <body>

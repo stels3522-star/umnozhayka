@@ -4,15 +4,23 @@ import { ParentDashboard } from "@/components/parent/ParentDashboard";
 import { serializeChild, type ChildSummary } from "@/lib/children";
 import { getParentIdFromCookies } from "@/lib/parent-auth";
 import { prisma } from "@/lib/prisma";
+import { createPageMetadata } from "@/lib/seo";
 import { isUuid } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Родительский кабинет",
+export const metadata: Metadata = createPageMetadata({
+  title: "Родительский кабинет — Умножай-ка",
   description:
-    "Прогресс детей, звёзды, освоенные острова и точность ответов в «Умножай-ке».",
-};
+    "Управление профилями детей, настройка подписки и просмотр аналитики прогресса.",
+  path: "/parent",
+  keywords: [
+    "родительский кабинет",
+    "прогресс ребёнка",
+    "аналитика обучения",
+    "таблица умножения",
+  ],
+});
 
 const CHILD_SELECT = {
   id: true,

@@ -98,7 +98,9 @@ export const characterColors = {
  * остаётся запасным вариантом из next/font.
  */
 const displayFontStack = [
+  "var(--font-fredoka)",
   '"Fredoka One"',
+  "var(--font-russo)",
   '"Russo One"',
   "var(--font-comfortaa)",
   "Comfortaa",

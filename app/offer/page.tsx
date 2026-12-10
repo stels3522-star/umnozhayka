@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Публичная оферта",
+import { createPageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = createPageMetadata({
+  title: "Публичная оферта — Умножай-ка",
   description:
     "Публичная оферта сервиса «Умножай-ка»: условия подписки, стоимость, оплата, возврат средств и реквизиты исполнителя.",
-};
+  path: "/offer",
+  keywords: [
+    "публичная оферта",
+    "условия подписки",
+    "оплата",
+    "Умножай-ка",
+  ],
+});
 
 const publishedAt = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "Europe/Moscow",

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
@@ -24,10 +25,14 @@ export function Brand({
         className,
       )}
     >
-      <img
-        src="/icon-192.png"
-        alt="Умножай-ка"
-        className="w-10 h-10 object-contain"
+      <Image
+        src="/logo.png"
+        alt="Умножай-ка — логотип"
+        width={40}
+        height={40}
+        loading="eager"
+        unoptimized
+        className="h-10 w-10 object-contain"
       />
       <span className="sr-only min-[360px]:not-sr-only">
         <span className="block font-heading text-base font-bold leading-tight text-ink sm:text-lg">

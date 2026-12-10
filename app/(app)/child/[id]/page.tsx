@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { AppHeader } from "@/components/AppHeader";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ChildWorldMap } from "@/components/game/ChildWorldMap";
 import { prisma } from "@/lib/prisma";
+import { createPageMetadata } from "@/lib/seo";
 import type { SubscriptionInfo } from "@/lib/subscription";
 import { isUuid } from "@/lib/utils";
 
@@ -74,10 +76,19 @@ export async function generateMetadata({
   const { id } = await params;
   const child = await getChildSummary(id);
 
-  return {
-    title: `${child.name} — карта островов`,
-    description: `Острова умножения для ${child.name}: уроки, звёзды и битвы с драконом.`,
-  };
+  return createPageMetadata({
+    title: `Привет, ${child.name}! — Умножай-ка`,
+    description:
+      "Тренируй таблицу умножения, собирай звёзды и побеждай дракона Нехочуху.",
+    path: `/child/${child.id}`,
+    keywords: [
+      "карта островов",
+      "таблица умножения",
+      "тренировка умножения",
+      "дракон Нехочуха",
+    ],
+    noindex: true,
+  });
 }
 
 export default async function ChildPage({ params }: ChildPageProps) {
@@ -87,6 +98,7 @@ export default async function ChildPage({ params }: ChildPageProps) {
   return (
     <>
       <AppHeader active="dashboard" />
+      <Breadcrumbs className="page-shell pt-4" />
       <ChildWorldMap
         childId={child.id}
         childName={child.name}

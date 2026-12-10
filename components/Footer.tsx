@@ -1,19 +1,27 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 
 export default function Footer() {
   return (
-    <footer className="bg-gradient-to-r from-purple-900 via-purple-800 to-pink-800 pb-[env(safe-area-inset-bottom)] text-white mt-12">
+    <footer
+      aria-label="Подвал сайта"
+      className="bg-gradient-to-r from-purple-900 via-purple-800 to-pink-800 pb-[env(safe-area-inset-bottom)] text-white mt-12"
+    >
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Логотип и описание */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <img
-                src="/icon-192.png"
-                alt="Умножай-ка"
-                className="w-10 h-10 object-contain"
+              <Image
+                src="/logo.png"
+                alt="Умножай-ка — логотип"
+                width={40}
+                height={40}
+                loading="lazy"
+                unoptimized
+                className="h-10 w-10 object-contain"
               />
               <span className="font-display font-bold text-xl">Умножай-ка</span>
             </div>
@@ -24,7 +32,7 @@ export default function Footer() {
 
           {/* Ссылки */}
           <div>
-            <h3 className="font-display font-bold text-lg mb-3">Информация</h3>
+            <h2 className="font-display font-bold text-lg mb-3">Информация</h2>
             <ul className="space-y-2 text-purple-200 text-sm">
               <li>
                 <Link
@@ -47,7 +55,7 @@ export default function Footer() {
 
           {/* Контакты */}
           <div>
-            <h3 className="font-display font-bold text-lg mb-3">Контакты</h3>
+            <h2 className="font-display font-bold text-lg mb-3">Контакты</h2>
             <ul className="space-y-2 text-purple-200 text-sm">
               <li>ИП Радченков И.В.</li>
               <li>ИНН 501300212900</li>

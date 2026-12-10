@@ -40,6 +40,7 @@ export function HeroVisual() {
           <AlyonaCharacter
             emotion="excited"
             size="md"
+            priority
             className="mt-2"
           />
 

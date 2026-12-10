@@ -9,15 +9,18 @@ import { buttonVariants } from "@/components/ui/button-styles";
 import { serializeChild } from "@/lib/children";
 import { getParentIdFromCookies } from "@/lib/parent-auth";
 import { prisma } from "@/lib/prisma";
+import { createPageMetadata } from "@/lib/seo";
 import { isUuid } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Профили детей",
+export const metadata: Metadata = createPageMetadata({
+  title: "Профили детей — Умножай-ка",
   description:
     "Выберите профиль ребёнка и продолжите путешествие по островам умножения.",
-};
+  path: "/dashboard",
+  noindex: true,
+});
 
 const CHILD_SELECT = {
   id: true,
