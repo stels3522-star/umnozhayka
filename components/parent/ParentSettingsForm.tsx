@@ -111,10 +111,7 @@ function getSubscriptionStatus(subscription: SubscriptionInfo | null): {
 
   if (isSubscriptionActive(subscription)) {
     return {
-      label:
-        subscription.status === "trial"
-          ? `Пробный период до ${expiresLabel}`
-          : `Активна до ${expiresLabel}`,
+      label: `Активна до ${expiresLabel}`,
       tone: "bg-success-soft text-success-text",
     };
   }
@@ -341,8 +338,8 @@ export function ParentSettingsForm({
               Подписка
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Одна годовая подписка на всю семью. Новым семьям — 3 дня
-              бесплатно.
+              Одна годовая подписка на всю семью. Острова ×2 и ×3 —
+              бесплатно навсегда.
             </p>
           </div>
           <span

@@ -2,10 +2,8 @@ import { NextResponse } from "next/server";
 
 import { setParentCookie } from "@/lib/parent-auth";
 import { prisma } from "@/lib/prisma";
-import { TRIAL_DAYS } from "@/lib/subscription";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface RegisterBody {
   name?: unknown;
@@ -65,18 +63,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const subscriptionExpiresAt = new Date(
-      Date.now() + TRIAL_DAYS * DAY_MS,
-    );
-
     const parent = await prisma.parent.create({
       data: {
         fullName: name,
         email,
         // Вход в приложение выполняется только по email, пароль не используется.
         passwordHash: "",
-        subscriptionStatus: "trial",
-        subscriptionExpiresAt,
+        subscriptionStatus: "free",
+        subscriptionExpiresAt: null,
       },
       select: { id: true },
     });

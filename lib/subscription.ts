@@ -1,7 +1,6 @@
 /** Параметры единственной подписки «Умножай-ки». */
 export const SUBSCRIPTION_PRICE = 990;
 export const SUBSCRIPTION_DAYS = 365;
-export const TRIAL_DAYS = 3;
 
 /**
  * Резервный родитель для страницы настроек и заглушки активации
@@ -22,14 +21,15 @@ export interface SubscriptionState {
 }
 
 /**
- * Подписка действует, если статус trial/active и срок ещё не истёк.
- * Отсутствие даты окончания считается истёкшей подпиской.
+ * Платная подписка действует, если статус active и срок ещё не истёк.
+ * Любой другой статус не даёт доступа к платным островам.
+ * Отсутствие даты окончания считается неактивной подпиской.
  */
 export function isSubscriptionActive(
   state: SubscriptionState | null | undefined,
 ): boolean {
   if (!state) return false;
-  if (state.status !== "trial" && state.status !== "active") return false;
+  if (state.status !== "active") return false;
   if (!state.expiresAt) return false;
 
   const expiresAt =
@@ -50,9 +50,8 @@ export function isFreeIsland(multiplier: number): boolean {
 /**
  * Открыт ли остров при данной подписке.
  *
- * ×2 и ×3 открыты всегда, а ×4–×9 требуют действующей
- * trial/active подписки. `null` — подписки нет: платные острова
- * закрыты (демо-профили исключением не являются).
+ * ×2 и ×3 открыты всегда, а ×4–×9 требуют действующей платной
+ * подписки. `null` — подписки нет: платные острова закрыты.
  */
 export function isIslandUnlocked(
   multiplier: number,

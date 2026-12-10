@@ -27,7 +27,7 @@ interface IslandMapProps {
   childId: string;
   currentMultiplier: number;
   totalStars: number;
-  /** null — демо-профиль, подписка не ограничивает карту. */
+  /** null — подписка отсутствует: платные острова закрыты. */
   subscription: SubscriptionInfo | null;
 }
 
@@ -227,7 +227,7 @@ export function IslandMap({
   const [reloadKey, setReloadKey] = useState(0);
 
   // ×2 и ×3 открыты всегда, а ×4–×9 требуют действующей
-  // trial/active подписки. Отсутствие подписки — тоже блокировка.
+  // платной подписки. Отсутствие подписки — тоже блокировка.
   const subscriptionExpired = !isSubscriptionActive(subscription);
   const paywallHref = subscription
     ? `/parent/settings?parentId=${subscription.parentId}#plans`
@@ -383,7 +383,7 @@ export function IslandMap({
                 currentMultiplier,
               );
               // ×2 и ×3 бесплатны навсегда. Острова ×4–×9 требуют
-              // действующей trial/active подписки.
+              // действующей платной подписки.
               const lockedBySubscription = !isIslandUnlocked(
                 multiplier,
                 subscription,

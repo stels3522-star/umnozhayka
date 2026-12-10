@@ -26,7 +26,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 interface Scenario {
   key: "A" | "B" | "C";
   status: string;
-  expiresAt: Date;
+  expiresAt: Date | null;
   expected: readonly number[];
 }
 
@@ -42,15 +42,15 @@ const now = Date.now();
 const SCENARIOS: readonly Scenario[] = [
   {
     key: "A",
-    status: "expired",
-    expiresAt: new Date("2026-01-01T00:00:00.000Z"),
+    status: "free",
+    expiresAt: null,
     expected: [2, 3],
   },
   {
     key: "B",
-    status: "trial",
-    expiresAt: new Date(now + 3 * DAY_MS),
-    expected: [...ISLANDS],
+    status: "active",
+    expiresAt: new Date("2026-01-01T00:00:00.000Z"),
+    expected: [2, 3],
   },
   {
     key: "C",
@@ -92,7 +92,7 @@ function formatDate(value: Date | null): string {
 
 /**
  * Проверяет чистое правило доступа без обращения к БД и серверу.
- * `null` — подписки нет: открыты только ×2 и ×3.
+ * `null` и legacy-статус trial не открывают платные острова.
  */
 function checkAccessRule(): void {
   const free = ISLANDS.filter((multiplier) => isFreeIsland(multiplier));
@@ -115,9 +115,28 @@ function checkAccessRule(): void {
     );
   }
 
+  const legacyTrial = ISLANDS.filter((multiplier) =>
+    isIslandUnlocked(multiplier, {
+      parentId: "test",
+      status: "trial",
+      expiresAt: new Date(Date.now() + DAY_MS).toISOString(),
+    }),
+  );
+
+  if (!sameIslands(legacyTrial, [2, 3])) {
+    throw new Error(
+      `isIslandUnlocked(..., trial): ожидалось только ×2–×3, ` +
+        `получено ${formatIslands(legacyTrial)}.`,
+    );
+  }
+
   console.log(`Бесплатные острова: ${formatIslands(free)} ✅`);
   console.log(
     `Правило без подписки (null): ${formatIslands(noSubscription)} ✅`,
+  );
+  console.log(
+    `Legacy-триал не открывает платные острова: ` +
+      `${formatIslands(legacyTrial)} ✅`,
   );
   console.log("");
 }
