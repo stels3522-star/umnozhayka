@@ -2,6 +2,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 
 import {
+  isFreeIsland,
   isIslandUnlocked,
   type SubscriptionInfo,
 } from "../lib/subscription.ts";
@@ -89,6 +90,38 @@ function formatDate(value: Date | null): string {
   return value.toISOString().slice(0, 10);
 }
 
+/**
+ * Проверяет чистое правило доступа без обращения к БД и серверу.
+ * `null` — подписки нет: открыты только ×2 и ×3.
+ */
+function checkAccessRule(): void {
+  const free = ISLANDS.filter((multiplier) => isFreeIsland(multiplier));
+
+  if (!sameIslands(free, [2, 3])) {
+    throw new Error(
+      `isFreeIsland: ожидалось только ×2–×3, ` +
+        `получено ${formatIslands(free)}.`,
+    );
+  }
+
+  const noSubscription = ISLANDS.filter((multiplier) =>
+    isIslandUnlocked(multiplier, null),
+  );
+
+  if (!sameIslands(noSubscription, [2, 3])) {
+    throw new Error(
+      `isIslandUnlocked(..., null): ожидалось только ×2–×3, ` +
+        `получено ${formatIslands(noSubscription)}.`,
+    );
+  }
+
+  console.log(`Бесплатные острова: ${formatIslands(free)} ✅`);
+  console.log(
+    `Правило без подписки (null): ${formatIslands(noSubscription)} ✅`,
+  );
+  console.log("");
+}
+
 async function setScenario(
   parentId: string,
   scenario: Scenario,
@@ -152,6 +185,8 @@ function isRedirectToPaywall(check: IslandCheck): boolean {
 }
 
 async function main(): Promise<void> {
+  checkAccessRule();
+
   const parent = PARENT_EMAIL
     ? await prisma.parent.findUnique({
         where: { email: PARENT_EMAIL },

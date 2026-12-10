@@ -226,11 +226,9 @@ export function IslandMap({
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
-  // Демо-профили без родителя не ограничиваем. Для реального ребёнка
   // ×2 и ×3 открыты всегда, а ×4–×9 требуют действующей
-  // trial/active подписки.
-  const subscriptionExpired =
-    subscription !== null && !isSubscriptionActive(subscription);
+  // trial/active подписки. Отсутствие подписки — тоже блокировка.
+  const subscriptionExpired = !isSubscriptionActive(subscription);
   const paywallHref = subscription
     ? `/parent/settings?parentId=${subscription.parentId}#plans`
     : "/parent/settings#plans";
