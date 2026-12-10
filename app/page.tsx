@@ -94,11 +94,6 @@ const productJsonLd = {
     availability: "https://schema.org/InStock",
     url: `${SITE_URL}/parent/settings`,
   },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.9",
-    reviewCount: "127",
-  },
 };
 
 const faqJsonLd = {

@@ -12,6 +12,7 @@ const OG_IMAGE = {
   width: 1200,
   height: 630,
   alt: OG_IMAGE_ALT,
+  type: "image/png",
 };
 
 interface PageSeoOptions {
@@ -58,7 +59,7 @@ export function createPageMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: ["/og-image.png"],
+      images: [{ url: "/og-image.png", alt: OG_IMAGE_ALT }],
     },
     ...(noindex
       ? {

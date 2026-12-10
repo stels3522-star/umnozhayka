@@ -91,6 +91,7 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         alt: OG_IMAGE_ALT,
+        type: "image/png",
       },
     ],
   },
@@ -98,7 +99,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Умножай-ка — таблица умножения для детей 2-4 класса",
     description: SITE_DESCRIPTION,
-    images: ["/og-image.png"],
+    images: [{ url: "/og-image.png", alt: OG_IMAGE_ALT }],
   },
   robots: {
     index: true,
@@ -168,11 +169,6 @@ const websiteJsonLd = {
   url: SITE_URL,
   inLanguage: "ru-RU",
   publisher: { "@id": `${SITE_URL}/#organization` },
-  potentialAction: {
-    "@type": "SearchAction",
-    target: `${SITE_URL}/search?q={search_term_string}`,
-    "query-input": "required name=search_term_string",
-  },
 };
 
 export default function RootLayout({
