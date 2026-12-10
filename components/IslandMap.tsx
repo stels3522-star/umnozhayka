@@ -228,7 +228,7 @@ export function IslandMap({
 
   // ×2 и ×3 открыты всегда, а ×4–×9 требуют действующей
   // платной подписки. Отсутствие подписки — тоже блокировка.
-  const subscriptionExpired = !isSubscriptionActive(subscription);
+  const subscriptionInactive = !isSubscriptionActive(subscription);
   const paywallHref = subscription
     ? `/parent/settings?parentId=${subscription.parentId}#plans`
     : "/parent/settings#plans";
@@ -301,14 +301,14 @@ export function IslandMap({
         </div>
       </div>
 
-      {subscriptionExpired ? (
+      {subscriptionInactive ? (
         <div
           role="status"
           className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-card border border-secondary/50 bg-secondary-soft/70 p-4 sm:p-5"
         >
           <div>
             <p className="font-display text-lg font-bold text-ink">
-              Подписка истекла
+              Подписка не активна
             </p>
             <p className="mt-1 text-sm text-ink-muted">
               Оформите годовую подписку за 990 ₽, чтобы открыть
