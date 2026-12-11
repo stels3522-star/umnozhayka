@@ -13,6 +13,7 @@ model Parent {
   fullName              String    @map("full_name")
   subscriptionStatus    String    @default("free") @map("subscription_status")
   subscriptionExpiresAt DateTime? @map("subscription_expires_at") @db.Timestamptz(6)
+  subscriptionPaymentId String?   @unique @map("subscription_payment_id")
   promoCodeUsed         String?   @map("promo_code_used")
   createdAt             DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
   children              Child[]

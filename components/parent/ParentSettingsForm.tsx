@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { GameButton } from "@/components/GameButton";
@@ -10,10 +9,7 @@ import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import type { ChildSummary } from "@/lib/children";
 import { YEARLY_PLAN } from "@/lib/plans";
-import {
-  playUnlock,
-  setSoundEnabled as setAudioEnabled,
-} from "@/lib/sounds";
+import { setSoundEnabled as setAudioEnabled } from "@/lib/sounds";
 import { useProgressStore, useSettingsStore } from "@/lib/store";
 import {
   hasFullAccess,
@@ -23,12 +19,6 @@ import {
 import { cn } from "@/lib/utils";
 
 const GOAL_OPTIONS = [10, 15, 20, 30] as const;
-
-/**
- * ЮKassa ещё не подключена. Кнопку оплаты временно не показываем,
- * но обработчик и разметку оставляем — вернуть можно флагом true.
- */
-const PAYMENTS_ENABLED = false;
 
 const EXPIRES_FORMATTER = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric",
@@ -130,7 +120,6 @@ export function ParentSettingsForm({
   subscription,
   initialChildren,
 }: ParentSettingsFormProps) {
-  const router = useRouter();
   const dailyGoalMinutes = useSettingsStore(
     (state) => state.dailyGoalMinutes,
   );
@@ -155,9 +144,9 @@ export function ParentSettingsForm({
   );
   const [pinMessage, setPinMessage] = useState("");
   const [pinError, setPinError] = useState("");
-  const [activating, setActivating] = useState(false);
-  const [activationNotice, setActivationNotice] = useState("");
-  const [activationError, setActivationError] = useState("");
+  const [paymentLoading, setPaymentLoading] = useState(false);
+  const [paymentNotice, setPaymentNotice] = useState("");
+  const [paymentError, setPaymentError] = useState("");
   const status = getSubscriptionStatus(subscription);
 
   function handleReset(childId: string, childName: string) {
@@ -221,46 +210,50 @@ export function ParentSettingsForm({
     setAudioEnabled(enabled);
   }
 
-  async function handleActivate() {
-    setActivating(true);
-    setActivationError("");
-    setActivationNotice("");
+  async function handlePayment() {
+    setPaymentLoading(true);
+    setPaymentError("");
+    setPaymentNotice("");
 
     try {
-      const response = await fetch("/api/subscription/activate", {
+      const response = await fetch("/api/create-payment", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          subscription ? { parentId: subscription.parentId } : {},
-        ),
       });
 
-      if (!response.ok) {
-        const data: unknown = await response.json().catch(() => null);
-        const message =
-          data &&
-          typeof data === "object" &&
-          "error" in data &&
-          typeof data.error === "string"
-            ? data.error
-            : `Не удалось оформить подписку (код ${response.status}).`;
+      const data: unknown = await response.json().catch(() => null);
 
-        throw new Error(message);
+      const errorMessage =
+        data &&
+        typeof data === "object" &&
+        "error" in data &&
+        typeof data.error === "string"
+          ? data.error
+          : null;
+
+      const confirmationUrl =
+        data &&
+        typeof data === "object" &&
+        "confirmation_url" in data &&
+        typeof data.confirmation_url === "string"
+          ? data.confirmation_url
+          : null;
+
+      if (!response.ok || !confirmationUrl) {
+        throw new Error(
+          errorMessage ??
+            `Не удалось перейти к оплате (код ${response.status}).`,
+        );
       }
 
-      setActivationNotice(
-        "Готово! Подписка активирована, все острова открыты.",
-      );
-      playUnlock();
-      router.refresh();
+      setPaymentNotice("Переходим на безопасную страницу оплаты ЮKassa…");
+      window.location.assign(confirmationUrl);
     } catch (error) {
-      setActivationError(
+      setPaymentError(
         error instanceof Error
           ? error.message
-          : "Не удалось оформить подписку. Попробуйте ещё раз.",
+          : "Не удалось перейти к оплате. Попробуйте ещё раз.",
       );
-    } finally {
-      setActivating(false);
+      setPaymentLoading(false);
     }
   }
 
@@ -401,33 +394,48 @@ export function ParentSettingsForm({
             ))}
           </ul>
 
-          {PAYMENTS_ENABLED ? (
-            <div className="mt-7 flex flex-wrap items-center gap-4">
-              <GameButton
-                size="lg"
-                loading={activating}
-                onClick={handleActivate}
-              >
-                Оформить за 990 ₽
-              </GameButton>
-              <p
-                aria-live="polite"
-                className={cn(
-                  "text-sm font-semibold",
-                  activationError ? "text-error-text" : "text-success-text",
-                )}
-              >
-                {activationError || activationNotice}
-              </p>
-            </div>
-          ) : (
-            /* TODO: вернуть кнопку после подключения ЮKassa
-               (переключить PAYMENTS_ENABLED на true). */
-            <p className="mt-7 text-sm font-semibold text-ink-muted">
-              Оплата подписки скоро будет доступна. Следите за
-              обновлениями.
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <GameButton
+              size="lg"
+              loading={paymentLoading}
+              onClick={handlePayment}
+            >
+              {hasFullAccess(subscription)
+                ? "Продлить за 990 ₽"
+                : "Оформить за 990 ₽"}
+            </GameButton>
+            <p className="text-sm font-semibold text-ink-muted">
+              Оплата через ЮKassa. Чек придёт на email аккаунта.
             </p>
-          )}
+          </div>
+
+          <p
+            aria-live="polite"
+            className={cn(
+              "mt-3 min-h-5 text-sm font-semibold",
+              paymentError ? "text-error-text" : "text-success-text",
+            )}
+          >
+            {paymentError || paymentNotice}
+          </p>
+
+          <p className="mt-3 text-xs text-ink-muted">
+            Нажимая кнопку, вы принимаете условия{" "}
+            <Link
+              href="/offer"
+              className="font-semibold underline underline-offset-2"
+            >
+              оферты
+            </Link>{" "}
+            и{" "}
+            <Link
+              href="/privacy"
+              className="font-semibold underline underline-offset-2"
+            >
+              политики конфиденциальности
+            </Link>
+            .
+          </p>
         </Card>
       </section>
 

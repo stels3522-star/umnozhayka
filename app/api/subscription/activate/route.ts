@@ -10,10 +10,25 @@ interface ActivateBody {
 }
 
 /**
- * Заглушка активации подписки вместо ЮKassa.
+ * Заглушка активации подписки для локальной разработки.
+ * На production отключена: подписка активируется только после
+ * подтверждённой оплаты через ЮKassa.
  * POST { parentId } → active на 365 дней.
  */
 export async function POST(request: Request) {
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.ALLOW_SUBSCRIPTION_STUB !== "true"
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "Активация подписки доступна только после оплаты через ЮKassa.",
+      },
+      { status: 403 },
+    );
+  }
+
   let body: ActivateBody = {};
 
   try {
