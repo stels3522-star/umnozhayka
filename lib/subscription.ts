@@ -13,11 +13,15 @@ export interface SubscriptionInfo {
   parentId: string;
   status: string | null;
   expiresAt: string | null;
+  /** Серверный флаг: полный доступ владельца или по промокоду. */
+  fullAccess?: boolean;
 }
 
 export interface SubscriptionState {
   status?: string | null;
   expiresAt?: string | Date | null;
+  /** Серверный флаг: полный доступ владельца или по промокоду. */
+  fullAccess?: boolean;
 }
 
 /**
@@ -48,10 +52,24 @@ export function isFreeIsland(multiplier: number): boolean {
 }
 
 /**
+ * Полный доступ: действующая платная подписка либо серверный флаг
+ * для владельца проекта и аккаунтов с сервисным кодом.
+ */
+export function hasFullAccess(
+  state: SubscriptionState | null | undefined,
+): boolean {
+  if (!state) return false;
+  if (state.fullAccess === true) return true;
+
+  return isSubscriptionActive(state);
+}
+
+/**
  * Открыт ли остров при данной подписке.
  *
  * ×2 и ×3 открыты всегда, а ×4–×9 требуют действующей платной
- * подписки. `null` — подписки нет: платные острова закрыты.
+ * подписки или полного доступа владельца/промокода. `null` —
+ * доступа нет: платные острова закрыты.
  */
 export function isIslandUnlocked(
   multiplier: number,
@@ -59,5 +77,5 @@ export function isIslandUnlocked(
 ): boolean {
   if (isFreeIsland(multiplier)) return true;
 
-  return isSubscriptionActive(subscription);
+  return hasFullAccess(subscription);
 }

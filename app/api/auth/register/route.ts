@@ -1,13 +1,17 @@
 import { NextResponse } from "next/server";
 
+import { ADMIN_PROMO_CODE, OWNER_EMAIL } from "@/lib/admin-access";
 import { setParentCookie } from "@/lib/parent-auth";
 import { prisma } from "@/lib/prisma";
+import { SUBSCRIPTION_DAYS } from "@/lib/subscription";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface RegisterBody {
   name?: unknown;
   email?: unknown;
+  promoCode?: unknown;
 }
 
 function isUniqueConstraintError(error: unknown): boolean {
@@ -35,6 +39,8 @@ export async function POST(request: Request) {
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const email =
     typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const promoCode =
+    typeof body.promoCode === "string" ? body.promoCode.trim() : "";
 
   if (name.length < 2) {
     return NextResponse.json(
@@ -49,6 +55,19 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+
+  if (promoCode.length > 0 && promoCode !== ADMIN_PROMO_CODE) {
+    return NextResponse.json(
+      { error: "Неверный промокод." },
+      { status: 400 },
+    );
+  }
+
+  const hasPromoAccess = promoCode === ADMIN_PROMO_CODE;
+  const hasFullAccess = hasPromoAccess || email === OWNER_EMAIL;
+  const subscriptionExpiresAt = hasFullAccess
+    ? new Date(Date.now() + SUBSCRIPTION_DAYS * DAY_MS)
+    : null;
 
   try {
     const existingParent = await prisma.parent.findUnique({
@@ -69,8 +88,9 @@ export async function POST(request: Request) {
         email,
         // Вход в приложение выполняется только по email, пароль не используется.
         passwordHash: "",
-        subscriptionStatus: "free",
-        subscriptionExpiresAt: null,
+        subscriptionStatus: hasFullAccess ? "active" : "free",
+        subscriptionExpiresAt,
+        promoCodeUsed: hasPromoAccess ? promoCode : null,
       },
       select: { id: true },
     });

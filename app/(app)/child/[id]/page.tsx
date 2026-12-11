@@ -8,6 +8,7 @@ import { ChildWorldMap } from "@/components/game/ChildWorldMap";
 import { prisma } from "@/lib/prisma";
 import { createPageMetadata } from "@/lib/seo";
 import type { SubscriptionInfo } from "@/lib/subscription";
+import { toSubscriptionInfo } from "@/lib/subscription-server";
 import { isUuid } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -44,8 +45,10 @@ const getChildSummary = cache(
         parent: {
           select: {
             id: true,
+            email: true,
             subscriptionStatus: true,
             subscriptionExpiresAt: true,
+            promoCodeUsed: true,
           },
         },
       },
@@ -60,12 +63,7 @@ const getChildSummary = cache(
       name: child.name,
       currentMultiplier: child.currentMultiplier ?? 2,
       totalStars: Math.max(0, child.totalStars ?? 0),
-      subscription: {
-        parentId: child.parent.id,
-        status: child.parent.subscriptionStatus,
-        expiresAt:
-          child.parent.subscriptionExpiresAt?.toISOString() ?? null,
-      },
+      subscription: toSubscriptionInfo(child.parent),
     };
   },
 );

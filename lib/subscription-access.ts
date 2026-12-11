@@ -1,17 +1,16 @@
 import { notFound, redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
-import {
-  isFreeIsland,
-  isIslandUnlocked,
-} from "@/lib/subscription";
+import { isFreeIsland, isIslandUnlocked } from "@/lib/subscription";
+import { toSubscriptionInfo } from "@/lib/subscription-server";
 import { isUuid } from "@/lib/utils";
 
 /**
  * Серверная проверка доступа к острову.
  *
  * Бесплатные острова ×2–×3 открыты всегда. Для остальных островов
- * нужна действующая платная подписка: без неё (в том числе для
+ * нужна действующая платная подписка или полный доступ владельца
+ * проекта/аккаунта с промокодом: без него (в том числе для
  * демо-профиля без записи в БД) — редирект на оформление подписки.
  */
 export async function requireIslandAccess(
@@ -31,8 +30,10 @@ export async function requireIslandAccess(
       parent: {
         select: {
           id: true,
+          email: true,
           subscriptionStatus: true,
           subscriptionExpiresAt: true,
+          promoCodeUsed: true,
         },
       },
     },
@@ -42,12 +43,7 @@ export async function requireIslandAccess(
     notFound();
   }
 
-  const subscription = {
-    parentId: child.parent.id,
-    status: child.parent.subscriptionStatus,
-    expiresAt:
-      child.parent.subscriptionExpiresAt?.toISOString() ?? null,
-  };
+  const subscription = toSubscriptionInfo(child.parent);
 
   if (!isIslandUnlocked(multiplier, subscription)) {
     redirect(`/parent/settings?parentId=${child.parent.id}#plans`);

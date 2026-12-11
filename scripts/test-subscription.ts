@@ -2,6 +2,11 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 
 import {
+  ADMIN_PROMO_CODE,
+  OWNER_EMAIL,
+  hasAdminAccess,
+} from "../lib/admin-access.ts";
+import {
   isFreeIsland,
   isIslandUnlocked,
   type SubscriptionInfo,
@@ -92,7 +97,8 @@ function formatDate(value: Date | null): string {
 
 /**
  * Проверяет чистое правило доступа без обращения к БД и серверу.
- * `null` и legacy-статус trial не открывают платные острова.
+ * `null` и legacy-статус trial не открывают платные острова,
+ * а владелец и промокод открывают все.
  */
 function checkAccessRule(): void {
   const free = ISLANDS.filter((multiplier) => isFreeIsland(multiplier));
@@ -130,6 +136,53 @@ function checkAccessRule(): void {
     );
   }
 
+  const adminAccessOk =
+    hasAdminAccess({ email: OWNER_EMAIL }) &&
+    hasAdminAccess({ promoCodeUsed: ADMIN_PROMO_CODE }) &&
+    !hasAdminAccess({ email: "parent@example.com" });
+
+  if (!adminAccessOk) {
+    throw new Error(
+      "hasAdminAccess: владелец и промокод должны открывать доступ, " +
+        "обычный email — нет.",
+    );
+  }
+
+  const ownerIslands = ISLANDS.filter((multiplier) =>
+    isIslandUnlocked(multiplier, {
+      parentId: "test",
+      status: "free",
+      expiresAt: null,
+      fullAccess: hasAdminAccess({ email: OWNER_EMAIL }),
+    }),
+  );
+
+  const promoIslands = ISLANDS.filter((multiplier) =>
+    isIslandUnlocked(multiplier, {
+      parentId: "test",
+      status: "free",
+      expiresAt: null,
+      fullAccess: hasAdminAccess({
+        email: "parent@example.com",
+        promoCodeUsed: ADMIN_PROMO_CODE,
+      }),
+    }),
+  );
+
+  if (!sameIslands(ownerIslands, [...ISLANDS])) {
+    throw new Error(
+      `isIslandUnlocked(..., owner): ожидались все острова, ` +
+        `получено ${formatIslands(ownerIslands)}.`,
+    );
+  }
+
+  if (!sameIslands(promoIslands, [...ISLANDS])) {
+    throw new Error(
+      `isIslandUnlocked(..., promo): ожидались все острова, ` +
+        `получено ${formatIslands(promoIslands)}.`,
+    );
+  }
+
   console.log(`Бесплатные острова: ${formatIslands(free)} ✅`);
   console.log(
     `Правило без подписки (null): ${formatIslands(noSubscription)} ✅`,
@@ -137,6 +190,12 @@ function checkAccessRule(): void {
   console.log(
     `Legacy-триал не открывает платные острова: ` +
       `${formatIslands(legacyTrial)} ✅`,
+  );
+  console.log(
+    `Владелец ${OWNER_EMAIL}: ${formatIslands(ownerIslands)} ✅`,
+  );
+  console.log(
+    `Промокод ${ADMIN_PROMO_CODE}: ${formatIslands(promoIslands)} ✅`,
   );
   console.log("");
 }
@@ -156,8 +215,10 @@ async function setScenario(
   const parent = await prisma.parent.findUniqueOrThrow({
     where: { id: parentId },
     select: {
+      email: true,
       subscriptionStatus: true,
       subscriptionExpiresAt: true,
+      promoCodeUsed: true,
     },
   });
 
@@ -165,6 +226,7 @@ async function setScenario(
     parentId,
     status: parent.subscriptionStatus,
     expiresAt: parent.subscriptionExpiresAt?.toISOString() ?? null,
+    fullAccess: hasAdminAccess(parent),
   };
 }
 

@@ -30,6 +30,8 @@ export function RegisterForm() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [promoCode, setPromoCode] = useState("");
+  const [promoOpen, setPromoOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -53,7 +55,11 @@ export function RegisterForm() {
       const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), email: email.trim() }),
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          promoCode: promoOpen ? promoCode.trim() : "",
+        }),
       });
 
       if (!response.ok) {
@@ -128,6 +134,30 @@ export function RegisterForm() {
         >
           Создать аккаунт
         </GameButton>
+
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={() => setPromoOpen((open) => !open)}
+            aria-expanded={promoOpen}
+            aria-controls={promoOpen ? "register-promo" : undefined}
+            className="text-sm font-semibold text-ink-muted underline-offset-4 transition-colors duration-base hover:text-primary-active hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
+          >
+            {promoOpen ? "Скрыть промокод" : "Есть промокод?"}
+          </button>
+        </div>
+
+        {promoOpen ? (
+          <Input
+            id="register-promo"
+            type="text"
+            label="Промокод"
+            autoComplete="off"
+            placeholder="Введите код"
+            value={promoCode}
+            onChange={(event) => setPromoCode(event.target.value)}
+          />
+        ) : null}
       </form>
 
       <p className="mt-6 text-center text-sm text-ink-muted">

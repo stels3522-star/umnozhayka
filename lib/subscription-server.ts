@@ -1,18 +1,38 @@
+import { hasAdminAccess } from "@/lib/admin-access";
 import { prisma } from "@/lib/prisma";
-import { DEMO_PARENT_EMAIL } from "@/lib/subscription";
+import {
+  DEMO_PARENT_EMAIL,
+  type SubscriptionInfo,
+} from "@/lib/subscription";
 import { isUuid } from "@/lib/utils";
 
 export interface ParentSubscriptionRecord {
   id: string;
+  email: string;
   subscriptionStatus: string;
   subscriptionExpiresAt: Date | null;
+  promoCodeUsed: string | null;
 }
 
 const PARENT_SELECT = {
   id: true,
+  email: true,
   subscriptionStatus: true,
   subscriptionExpiresAt: true,
+  promoCodeUsed: true,
 } as const;
+
+/** Собирает данные подписки и полного доступа для клиента. */
+export function toSubscriptionInfo(
+  parent: ParentSubscriptionRecord,
+): SubscriptionInfo {
+  return {
+    parentId: parent.id,
+    status: parent.subscriptionStatus,
+    expiresAt: parent.subscriptionExpiresAt?.toISOString() ?? null,
+    fullAccess: hasAdminAccess(parent),
+  };
+}
 
 /**
  * Ищет родителя для страницы настроек и активации подписки.

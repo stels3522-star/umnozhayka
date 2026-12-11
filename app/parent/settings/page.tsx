@@ -6,7 +6,10 @@ import { getParentIdFromCookies } from "@/lib/parent-auth";
 import { prisma } from "@/lib/prisma";
 import { createPageMetadata } from "@/lib/seo";
 import type { SubscriptionInfo } from "@/lib/subscription";
-import { findSubscriptionParent } from "@/lib/subscription-server";
+import {
+  findSubscriptionParent,
+  toSubscriptionInfo,
+} from "@/lib/subscription-server";
 import { isUuid } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -52,11 +55,7 @@ export default async function ParentSettingsPage({
     const parent = await findSubscriptionParent(parentId);
 
     if (parent) {
-      subscription = {
-        parentId: parent.id,
-        status: parent.subscriptionStatus,
-        expiresAt: parent.subscriptionExpiresAt?.toISOString() ?? null,
-      };
+      subscription = toSubscriptionInfo(parent);
     }
   } catch (error) {
     // Без базы страница всё равно должна открываться: карточка

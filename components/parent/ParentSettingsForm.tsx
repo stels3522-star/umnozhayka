@@ -16,6 +16,7 @@ import {
 } from "@/lib/sounds";
 import { useProgressStore, useSettingsStore } from "@/lib/store";
 import {
+  hasFullAccess,
   isSubscriptionActive,
   type SubscriptionInfo,
 } from "@/lib/subscription";
@@ -109,9 +110,12 @@ function getSubscriptionStatus(subscription: SubscriptionInfo | null): {
       ? EXPIRES_FORMATTER.format(expiresDate)
       : null;
 
-  if (isSubscriptionActive(subscription)) {
+  if (hasFullAccess(subscription)) {
     return {
-      label: `Активна до ${expiresLabel}`,
+      label:
+        isSubscriptionActive(subscription) && expiresLabel
+          ? `Активна до ${expiresLabel}`
+          : "Полный доступ",
       tone: "bg-success-soft text-success-text",
     };
   }

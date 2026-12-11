@@ -9,8 +9,8 @@ import { buttonVariants } from "@/components/ui/button-styles";
 import { ISLAND_MULTIPLIERS, getIslandName } from "@/lib/islands";
 import { playClick } from "@/lib/sounds";
 import {
+  hasFullAccess,
   isIslandUnlocked,
-  isSubscriptionActive,
   type SubscriptionInfo,
 } from "@/lib/subscription";
 import { cn } from "@/lib/utils";
@@ -227,8 +227,8 @@ export function IslandMap({
   const [reloadKey, setReloadKey] = useState(0);
 
   // ×2 и ×3 открыты всегда, а ×4–×9 требуют действующей
-  // платной подписки. Отсутствие подписки — тоже блокировка.
-  const subscriptionInactive = !isSubscriptionActive(subscription);
+  // платной подписки или полного доступа владельца/промокода.
+  const subscriptionInactive = !hasFullAccess(subscription);
   const paywallHref = subscription
     ? `/parent/settings?parentId=${subscription.parentId}#plans`
     : "/parent/settings#plans";
@@ -383,7 +383,7 @@ export function IslandMap({
                 currentMultiplier,
               );
               // ×2 и ×3 бесплатны навсегда. Острова ×4–×9 требуют
-              // действующей платной подписки.
+              // платной подписки или полного доступа владельца.
               const lockedBySubscription = !isIslandUnlocked(
                 multiplier,
                 subscription,

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { hasAdminAccess } from "@/lib/admin-access";
 import { setChildCookie } from "@/lib/child-auth";
 import { prisma } from "@/lib/prisma";
 import { isSubscriptionActive } from "@/lib/subscription";
@@ -40,8 +41,10 @@ export async function POST(request: Request) {
         parent: {
           select: {
             id: true,
+            email: true,
             subscriptionStatus: true,
             subscriptionExpiresAt: true,
+            promoCodeUsed: true,
           },
         },
       },
@@ -51,10 +54,11 @@ export async function POST(request: Request) {
       return wrongPinResponse();
     }
 
-    const subscriptionActive = isSubscriptionActive({
-      status: child.parent.subscriptionStatus,
-      expiresAt: child.parent.subscriptionExpiresAt,
-    });
+    const subscriptionActive =
+      isSubscriptionActive({
+        status: child.parent.subscriptionStatus,
+        expiresAt: child.parent.subscriptionExpiresAt,
+      }) || hasAdminAccess(child.parent);
 
     // Вход не блокируем при истёкшей подписке: бесплатный остров ×2
     // должен оставаться доступным, а платные острова проверяет
