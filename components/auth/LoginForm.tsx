@@ -12,6 +12,8 @@ interface ApiErrorBody {
   error?: unknown;
 }
 
+type LoginStep = "email" | "code";
+
 function readErrorMessage(data: unknown): string | null {
   if (
     data &&
@@ -28,15 +30,21 @@ function readErrorMessage(data: unknown): string | null {
 export function LoginForm() {
   const router = useRouter();
 
+  const [step, setStep] = useState<LoginStep>("email");
   const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
+  const normalizedEmail = email.trim().toLowerCase();
 
-    if (!email.includes("@")) {
+  async function handleSendCode(event?: { preventDefault: () => void }) {
+    event?.preventDefault();
+    setError(null);
+    setNotice(null);
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       setError("Введите корректный email.");
       return;
     }
@@ -44,17 +52,64 @@ export function LoginForm() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/auth/login", {
+      const response = await fetch("/api/auth/send-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: normalizedEmail }),
       });
 
+      const data: unknown = await response.json().catch(() => null);
+
       if (!response.ok) {
-        const data: unknown = await response.json().catch(() => null);
         setError(
           readErrorMessage(data) ??
-            "Не получилось войти. Попробуйте ещё раз.",
+            "Не удалось отправить код. Попробуйте ещё раз.",
+        );
+        return;
+      }
+
+      setStep("code");
+      setCode("");
+      setNotice(
+        `Код отправлен на ${normalizedEmail}. Проверьте почту и папку «Спам».`,
+      );
+    } catch {
+      setError("Что-то пошло не так. Попробуйте ещё раз.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleVerify(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setNotice(null);
+
+    const trimmedCode = code.trim();
+
+    if (!/^\d{6}$/.test(trimmedCode)) {
+      setError("Код состоит из 6 цифр.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/auth/verify-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: normalizedEmail,
+          code: trimmedCode,
+        }),
+      });
+
+      const data: unknown = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        setError(
+          readErrorMessage(data) ??
+            "Не удалось войти. Попробуйте ещё раз.",
         );
         return;
       }
@@ -68,20 +123,30 @@ export function LoginForm() {
     }
   }
 
+  function handleEditEmail() {
+    setStep("email");
+    setCode("");
+    setError(null);
+    setNotice(null);
+  }
+
   return (
     <Card padding="lg" className="w-full">
       <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-primary-active">
         Вход для родителя
       </p>
-      <h1 className="mt-2 text-h2">С возвращением!</h1>
+      <h1 className="mt-2 text-h2">
+        {step === "email" ? "С возвращением!" : "Введите код"}
+      </h1>
       <p className="mt-2 text-sm text-ink-muted">
-        Войдите, чтобы открыть профили детей, прогресс и настройки
-        семьи.
+        {step === "email"
+          ? "Пришлём код на email — пароль не нужен."
+          : `Мы отправили 6-значный код на ${normalizedEmail}.`}
       </p>
 
       <form
         className="mt-6 space-y-5"
-        onSubmit={handleSubmit}
+        onSubmit={step === "email" ? handleSendCode : handleVerify}
         noValidate
       >
         <Input
@@ -90,10 +155,62 @@ export function LoginForm() {
           label="Email"
           autoComplete="email"
           placeholder="parent@example.com"
-          hint="Пароль не нужен — вход по email."
+          hint={
+            step === "email"
+              ? "На этот адрес придёт код для входа."
+              : undefined
+          }
           value={email}
           onChange={(event) => setEmail(event.target.value)}
+          disabled={step === "code"}
         />
+
+        {step === "code" ? (
+          <>
+            <Input
+              id="login-code"
+              type="text"
+              label="Код из письма"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]*"
+              maxLength={6}
+              placeholder="123456"
+              autoFocus
+              value={code}
+              onChange={(event) =>
+                setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
+              }
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-semibold">
+              <button
+                type="button"
+                onClick={handleEditEmail}
+                className="inline-flex min-h-touch items-center text-primary-active underline-offset-4 hover:underline"
+              >
+                Изменить email
+              </button>
+              <button
+                type="button"
+                onClick={handleSendCode}
+                disabled={loading}
+                className="inline-flex min-h-touch items-center text-primary-active underline-offset-4 hover:underline disabled:opacity-60"
+              >
+                Отправить код ещё раз
+              </button>
+            </div>
+          </>
+        ) : null}
+
+        {notice ? (
+          <p
+            aria-live="polite"
+            className="rounded-control bg-success-soft p-3 text-sm font-semibold text-success-text"
+          >
+            {notice}
+          </p>
+        ) : null}
 
         {error ? (
           <p
@@ -110,7 +227,7 @@ export function LoginForm() {
           fullWidth
           loading={loading}
         >
-          Войти
+          {step === "email" ? "Получить код" : "Войти"}
         </GameButton>
       </form>
 

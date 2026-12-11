@@ -21,6 +21,18 @@ model Parent {
   @@map("parents")
 }
 
+model AuthCode {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email     String
+  code      String
+  attempts  Int      @default(0)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([email], map: "idx_auth_codes_email")
+  @@map("auth_codes")
+}
+
 model Child {
   id                String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   parentId          String       @map("parent_id") @db.Uuid

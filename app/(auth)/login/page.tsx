@@ -6,7 +6,7 @@ import { createPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = createPageMetadata({
   title: "Вход в родительский кабинет — Умножай-ка",
   description:
-    "Вход в родительский кабинет «Умножай-ки»: профили детей, прогресс и настройки семьи.",
+    "Вход в родительский кабинет «Умножай-ки» по коду из письма: профили детей, прогресс и настройки семьи.",
   path: "/login",
   keywords: [
     "вход в кабинет",
