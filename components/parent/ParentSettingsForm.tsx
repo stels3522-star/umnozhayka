@@ -20,9 +20,9 @@ import { cn } from "@/lib/utils";
 
 const GOAL_OPTIONS = [10, 15, 20, 30] as const;
 
-const EXPIRES_FORMATTER = new Intl.DateTimeFormat("ru-RU", {
-  day: "numeric",
-  month: "long",
+const SHORT_DATE_FORMATTER = new Intl.DateTimeFormat("ru-RU", {
+  day: "2-digit",
+  month: "2-digit",
   year: "numeric",
   timeZone: "UTC",
 });
@@ -81,41 +81,6 @@ interface ParentSettingsFormProps {
   initialChildren: ChildSummary[];
 }
 
-function getSubscriptionStatus(subscription: SubscriptionInfo | null): {
-  label: string;
-  tone: string;
-} {
-  if (!subscription) {
-    return {
-      label: "Данные подписки недоступны",
-      tone: "bg-surface-muted text-ink-muted",
-    };
-  }
-
-  const expiresDate = subscription.expiresAt
-    ? new Date(subscription.expiresAt)
-    : null;
-  const expiresLabel =
-    expiresDate && Number.isFinite(expiresDate.getTime())
-      ? EXPIRES_FORMATTER.format(expiresDate)
-      : null;
-
-  if (hasFullAccess(subscription)) {
-    return {
-      label:
-        isSubscriptionActive(subscription) && expiresLabel
-          ? `Активна до ${expiresLabel}`
-          : "Полный доступ",
-      tone: "bg-success-soft text-success-text",
-    };
-  }
-
-  return {
-    label: expiresLabel ? `Истекла ${expiresLabel}` : "Не активна",
-    tone: "bg-error-soft text-error-text",
-  };
-}
-
 export function ParentSettingsForm({
   subscription,
   initialChildren,
@@ -147,7 +112,6 @@ export function ParentSettingsForm({
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [paymentNotice, setPaymentNotice] = useState("");
   const [paymentError, setPaymentError] = useState("");
-  const status = getSubscriptionStatus(subscription);
 
   function handleReset(childId: string, childName: string) {
     resetChildProgress(childId);
@@ -329,25 +293,46 @@ export function ParentSettingsForm({
         aria-labelledby="plans-title"
         className="mt-8 scroll-mt-24"
       >
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 id="plans-title" className="text-h2">
-              Подписка
-            </h2>
-            <p className="mt-1 text-sm text-ink-muted">
-              Одна годовая подписка на всю семью. Острова ×2 и ×3 —
-              бесплатно навсегда.
+        <div>
+          <h2 id="plans-title" className="text-h2">
+            Подписка
+          </h2>
+          <p className="mt-1 text-sm text-ink-muted">
+            Одна годовая подписка на всю семью. Острова ×2 и ×3 —
+            бесплатно навсегда.
+          </p>
+        </div>
+
+        {isSubscriptionActive(subscription) && subscription?.expiresAt ? (
+          <div
+            role="status"
+            className="mt-5 rounded-card border border-success/30 bg-success-soft p-4 sm:p-5"
+          >
+            <p className="font-heading text-xl font-extrabold text-success-text sm:text-2xl">
+              <span aria-hidden="true">✅</span> Подписка активна до{" "}
+              <span className="whitespace-nowrap">
+                {SHORT_DATE_FORMATTER.format(
+                  new Date(subscription.expiresAt),
+                )}
+              </span>
+            </p>
+            <p className="mt-1 text-sm font-semibold text-success-text">
+              Годовая подписка на всю семью
             </p>
           </div>
-          <span
-            className={cn(
-              "rounded-pill px-4 py-2 text-sm font-extrabold",
-              status.tone,
-            )}
+        ) : (
+          <div
+            role="status"
+            className="mt-5 rounded-card border border-border bg-surface-muted p-4 sm:p-5"
           >
-            {status.label}
-          </span>
-        </div>
+            <p className="font-heading text-xl font-extrabold text-ink sm:text-2xl">
+              <span aria-hidden="true">⚠️</span> Подписка не активна
+            </p>
+            <p className="mt-1 text-sm text-ink-muted">
+              Оформите годовую подписку, чтобы открыть острова ×4–×9.
+            </p>
+          </div>
+        )}
 
         <Card
           padding="lg"
