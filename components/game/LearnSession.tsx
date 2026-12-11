@@ -253,7 +253,7 @@ export function LearnSession({
           <AlyonaCharacter emotion={emotion} size="sm" />
           <div className="mt-2 text-center">
             <p className="font-heading text-lg font-bold text-ink">
-              Лайфхак Алёны
+              Совет от Алёны
             </p>
             <p className="mt-2 text-sm font-extrabold text-ink">
               {mnemonic?.rule ??

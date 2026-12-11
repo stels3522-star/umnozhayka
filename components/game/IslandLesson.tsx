@@ -298,7 +298,7 @@ export function IslandLesson({
 
         {mnemonic ? (
           <AlyonaTip
-            title={`Лайфхак: ${mnemonic.title}`}
+            title={`Совет от Алёны: ${mnemonic.title}`}
             emotion="thinking"
             className="mt-8"
           >

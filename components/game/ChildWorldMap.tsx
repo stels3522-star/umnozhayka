@@ -101,7 +101,7 @@ export function ChildWorldMap({
             {currentMnemonic ? (
               <div className="mt-4 max-w-xl rounded-3xl border-4 border-purple-400 bg-gradient-to-r from-purple-200 to-pink-200 p-3 shadow-xl">
                 <p className="text-caption font-bold uppercase tracking-[0.12em] text-primary-active">
-                  Лайфхак Алёны
+                  Совет от Алёны
                 </p>
                 <p className="mt-1 text-sm font-semibold text-ink">
                   {currentMnemonic.mapHint}
