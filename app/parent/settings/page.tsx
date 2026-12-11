@@ -51,8 +51,12 @@ export default async function ParentSettingsPage({
   let subscription: SubscriptionInfo | null = null;
   let children: ChildSummary[] = [];
 
+  const cookieParentId = await getParentIdFromCookies();
+
   try {
-    const parent = await findSubscriptionParent(parentId);
+    // Вошедший родитель важнее query-параметра: иначе без ?parentId
+    // страница показывала бы подписку первого родителя в базе.
+    const parent = await findSubscriptionParent(cookieParentId ?? parentId);
 
     if (parent) {
       subscription = toSubscriptionInfo(parent);
@@ -62,8 +66,6 @@ export default async function ParentSettingsPage({
     // подписки покажет, что данные временно недоступны.
     console.error("Error loading subscription for settings:", error);
   }
-
-  const cookieParentId = await getParentIdFromCookies();
 
   if (cookieParentId && isUuid(cookieParentId)) {
     try {
