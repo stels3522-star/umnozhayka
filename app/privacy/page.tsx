@@ -153,6 +153,13 @@ export default function PrivacyPage() {
               <h2 className="font-display font-bold text-2xl text-purple-700 mt-8 mb-4">
                 7. Cookie-файлы
               </h2>
+              <p>
+                Сайт использует файлы cookie для работы, авторизации и
+                аналитики. Продолжая использовать сайт, пользователь соглашается
+                с обработкой cookie в соответствии с настоящей политикой.
+                Пользователь может отключить cookie в настройках браузера, что
+                может ограничить функциональность сайта.
+              </p>
               <p>Сайт использует cookie-файлы для:</p>
               <ul className="list-disc pl-6 space-y-2">
                 <li>Идентификации пользователя (session cookie)</li>
@@ -169,7 +176,45 @@ export default function PrivacyPage() {
 
             <section className="space-y-4">
               <h2 className="font-display font-bold text-2xl text-purple-700 mt-8 mb-4">
-                8. Права пользователя
+                8. Аналитика и файлы cookie
+              </h2>
+              <p>
+                Для улучшения работы сайта и анализа посещаемости мы используем
+                сервис веб-аналитики Яндекс.Метрика (ООО «Яндекс», 123112, г.
+                Москва, ул. Тестовская, д. 10). Яндекс.Метрика использует файлы
+                cookie и собирает обезличенные данные о посещениях сайта,
+                включая IP-адрес, тип браузера, операционную систему, источник
+                перехода и действия пользователя на сайте. Эти данные
+                обрабатываются в соответствии с политикой конфиденциальности
+                Яндекса (
+                <a
+                  href="https://yandex.ru/legal/confidential/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-purple-700 underline font-bold"
+                >
+                  https://yandex.ru/legal/confidential/
+                </a>
+                ). Оператор не передаёт третьим лицам персональные данные,
+                собираемые Метрикой, кроме данных, обрабатываемых самим
+                сервисом. Пользователь может отключить сбор данных Метрикой
+                через настройки браузера (отключение файлов cookie) или сервис
+                <a
+                  href="https://yandex.ru/support/metrika/general/opt-out.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-purple-700 underline font-bold"
+                >
+                  {" "}
+                  https://yandex.ru/support/metrika/general/opt-out.html
+                </a>
+                .
+              </p>
+            </section>
+
+            <section className="space-y-4">
+              <h2 className="font-display font-bold text-2xl text-purple-700 mt-8 mb-4">
+                9. Права пользователя
               </h2>
               <p>Родитель (законный представитель) вправе:</p>
               <ul className="list-disc pl-6 space-y-2">
@@ -192,7 +237,7 @@ export default function PrivacyPage() {
 
             <section className="space-y-4">
               <h2 className="font-display font-bold text-2xl text-purple-700 mt-8 mb-4">
-                9. Безопасность данных
+                10. Безопасность данных
               </h2>
               <p>
                 Оператор принимает необходимые организационные и технические
@@ -204,7 +249,7 @@ export default function PrivacyPage() {
 
             <section className="space-y-4">
               <h2 className="font-display font-bold text-2xl text-purple-700 mt-8 mb-4">
-                10. Изменения Политики
+                11. Изменения Политики
               </h2>
               <p>
                 Оператор вправе вносить изменения в настоящую Политику. Новая
