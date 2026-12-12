@@ -77,6 +77,17 @@ export default function Footer() {
           <p className="mt-1">
             Данные обрабатываются и хранятся на территории Российской Федерации.
           </p>
+          <p className="mt-3">
+            От создателей —{" "}
+            <a
+              href="https://darkzone35.ru"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-touch items-center font-bold text-purple-200 underline decoration-purple-500 underline-offset-4 hover:text-white transition-colors"
+            >
+              Уютные рецепты: что приготовить из того, что есть
+            </a>
+          </p>
         </div>
       </div>
     </footer>
