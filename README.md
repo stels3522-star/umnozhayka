@@ -48,11 +48,12 @@ DATABASE_URL=postgresql://user:password@localhost:5432/umnozhayka
 
 Приложение развёрнуто на сервере `152.228.118.129`:
 
-- **Домен:** https://umnozhayka.darkzone35.ru
+- **Домен:** https://umnozhayka.ru
+- **Старый адрес:** https://umnozhayka.darkzone35.ru (301 на новый домен)
 - **Каталог:** `/var/www/umnozhayka`
 - **PM2-процесс:** `umnozhayka` на порту `3001`
 - **Nginx:** `/etc/nginx/sites-available/umnozhayka`
-- **SSL:** Let's Encrypt, сертификат `umnozhayka.darkzone35.ru`
+- **SSL:** Let's Encrypt, сертификат `umnozhayka.ru`
 
 Обновление после `git push`:
 

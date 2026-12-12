@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 /** Единственный источник истины для домена в метаданных и sitemap. */
-export const SITE_URL = "https://umnozhayka.darkzone35.ru";
+export const SITE_URL = "https://umnozhayka.ru";
 export const SITE_NAME = "Умножай-ка";
 export const SITE_DESCRIPTION =
   "Интерактивная таблица умножения для детей 2-4 класса. 8 островов, битвы с драконом, адаптивная тренировка. 2 острова бесплатно. Подписка 990 ₽/год.";

@@ -22,7 +22,7 @@ export function getSiteUrl(): string {
   return (
     process.env.SITE_URL ??
     process.env.NEXT_PUBLIC_APP_URL ??
-    "https://umnozhayka.darkzone35.ru"
+    "https://umnozhayka.ru"
   ).replace(/\/+$/, "");
 }
 
