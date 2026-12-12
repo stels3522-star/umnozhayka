@@ -133,6 +133,7 @@ export const metadata: Metadata = {
   },
   other: {
     "apple-mobile-web-app-capable": "yes",
+    "yandex-verification": "2711f884c3924c19",
   },
 };
 
