@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+const DISMISSED_KEY = "pwa-install-dismissed";
+
 /** Нестандартное событие Chrome/Edge с сохранённым промптом установки. */
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -11,19 +13,110 @@ interface BeforeInstallPromptEvent extends Event {
   }>;
 }
 
-/** Баннер «Установить приложение», который появляется, когда PWA готова к установке. */
+function isStandaloneMode(): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone ===
+      true
+  );
+}
+
+function rememberDismissed(): void {
+  try {
+    localStorage.setItem(DISMISSED_KEY, "true");
+  } catch {
+    // Приватный режим или отключённое хранилище — просто не запоминаем.
+  }
+}
+
+/**
+ * Компактная кнопка «Установить приложение».
+ *
+ * Показывается только если браузер предложил установку, приложение не
+ * запущено как standalone, пользователь не закрывал кнопку ранее и у него
+ * нет активной подписки. Подписчикам реклама установки не нужна.
+ */
 export default function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
+  const [hasActiveSubscription, setHasActiveSubscription] = useState<
+    boolean | null
+  >(null);
+  const [isStandalone, setIsStandalone] = useState(false);
+  const [dismissed, setDismissed] = useState(true);
+  const [footerVisible, setFooterVisible] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    const standalone = isStandaloneMode();
+    setIsStandalone(standalone);
+
+    let storedDismissed = false;
+
+    try {
+      storedDismissed = localStorage.getItem(DISMISSED_KEY) === "true";
+
+      // Установленное приложение больше никогда не предлагаем.
+      if (standalone) {
+        localStorage.setItem(DISMISSED_KEY, "true");
+        storedDismissed = true;
+      }
+    } catch {
+      storedDismissed = standalone;
+    }
+
+    setDismissed(storedDismissed);
+    setReady(true);
+
+    let cancelled = false;
+
+    // Статус подписки живёт на сервере; до ответа кнопку не показываем.
+    fetch("/api/subscription/status", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) {
+          return null;
+        }
+
+        const data: unknown = await response.json();
+
+        if (
+          data &&
+          typeof data === "object" &&
+          "active" in data &&
+          typeof data.active === "boolean"
+        ) {
+          return data.active;
+        }
+
+        return null;
+      })
+      .then((active) => {
+        if (!cancelled && active !== null) {
+          setHasActiveSubscription(active);
+        }
+      })
+      .catch(() => {
+        // Не знаем статус — лучше не показывать баннер подписчику.
+      });
+
     function handleBeforeInstallPrompt(event: Event) {
       event.preventDefault();
+
+      if (isStandaloneMode()) {
+        return;
+      }
+
       setDeferredPrompt(event as BeforeInstallPromptEvent);
     }
 
     function handleInstalled() {
       setDeferredPrompt(null);
+      setDismissed(true);
+      rememberDismissed();
     }
 
     window.addEventListener(
@@ -32,14 +125,36 @@ export default function InstallPrompt() {
     );
     window.addEventListener("appinstalled", handleInstalled);
 
+    // Не перекрываем футер: пока он в зоне видимости, кнопку прячем.
+    const footer = document.querySelector("footer");
+    let observer: IntersectionObserver | undefined;
+
+    if (footer && "IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          setFooterVisible(entries.some((entry) => entry.isIntersecting));
+        },
+        { threshold: 0.01 },
+      );
+      observer.observe(footer);
+    }
+
     return () => {
+      cancelled = true;
       window.removeEventListener(
         "beforeinstallprompt",
         handleBeforeInstallPrompt,
       );
       window.removeEventListener("appinstalled", handleInstalled);
+      observer?.disconnect();
     };
   }, []);
+
+  function dismiss() {
+    setDismissed(true);
+    setDeferredPrompt(null);
+    rememberDismissed();
+  }
 
   async function handleInstall() {
     if (!deferredPrompt) {
@@ -48,7 +163,11 @@ export default function InstallPrompt() {
 
     try {
       await deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
+      const choice = await deferredPrompt.userChoice;
+
+      if (choice.outcome === "accepted") {
+        dismiss();
+      }
     } catch (error) {
       console.warn("Не удалось показать установку приложения:", error);
     } finally {
@@ -57,7 +176,15 @@ export default function InstallPrompt() {
     }
   }
 
-  if (!deferredPrompt) {
+  const shouldShow =
+    ready &&
+    deferredPrompt !== null &&
+    !isStandalone &&
+    !dismissed &&
+    hasActiveSubscription === false &&
+    !footerVisible;
+
+  if (!shouldShow) {
     return null;
   }
 
@@ -65,22 +192,62 @@ export default function InstallPrompt() {
     <div
       role="region"
       aria-label="Установка приложения"
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center justify-between gap-4 rounded-card bg-purple-700 p-4 text-white shadow-lg"
+      style={{
+        position: "fixed",
+        bottom: "80px",
+        right: "16px",
+        zIndex: 40,
+        display: "flex",
+        alignItems: "center",
+        gap: "8px",
+        padding: "10px 16px",
+        backgroundColor: "#7c3aed",
+        color: "white",
+        borderRadius: "24px",
+        boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+        fontSize: "14px",
+        maxWidth: "280px",
+      }}
     >
-      <div>
-        <div className="font-heading text-lg font-bold">
-          Установить приложение
-        </div>
-        <div className="text-sm opacity-90">
-          Быстрый доступ с главного экрана
-        </div>
-      </div>
       <button
         type="button"
         onClick={handleInstall}
-        className="min-h-touch shrink-0 rounded-control bg-white px-4 font-sans font-extrabold text-primary transition-transform duration-base ease-out-soft active:scale-tap focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40 motion-reduce:active:scale-100"
+        style={{
+          padding: 0,
+          border: "none",
+          background: "none",
+          color: "inherit",
+          font: "inherit",
+          fontWeight: 700,
+          whiteSpace: "nowrap",
+          cursor: "pointer",
+        }}
       >
-        Установить
+        📲 Установить
+      </button>
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Скрыть предложение установки"
+        title="Больше не предлагать"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: "24px",
+          height: "24px",
+          padding: 0,
+          border: "none",
+          borderRadius: "50%",
+          background: "rgba(255, 255, 255, 0.2)",
+          color: "white",
+          fontSize: "12px",
+          lineHeight: 1,
+          cursor: "pointer",
+          flexShrink: 0,
+        }}
+      >
+        ✕
       </button>
     </div>
   );
