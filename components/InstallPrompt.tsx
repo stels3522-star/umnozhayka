@@ -126,27 +126,37 @@ export default function InstallPrompt() {
     window.addEventListener("appinstalled", handleInstalled);
 
     // Не перекрываем футер: пока он в зоне видимости, кнопку прячем.
-    const footer = document.querySelector("footer");
-    let observer: IntersectionObserver | undefined;
+    // Считаем пересечение по координатам — это работает, даже если
+    // футер появился после монтирования layout (SSR-стриминг).
+    function updateFooterVisibility() {
+      const footer = document.querySelector("footer");
 
-    if (footer && "IntersectionObserver" in window) {
-      observer = new IntersectionObserver(
-        (entries) => {
-          setFooterVisible(entries.some((entry) => entry.isIntersecting));
-        },
-        { threshold: 0.01 },
-      );
-      observer.observe(footer);
+      if (!footer) {
+        return;
+      }
+
+      const rect = footer.getBoundingClientRect();
+      setFooterVisible(rect.top < window.innerHeight && rect.bottom > 0);
     }
+
+    updateFooterVisibility();
+    const footerCheck = window.setTimeout(updateFooterVisibility, 1000);
+
+    window.addEventListener("scroll", updateFooterVisibility, {
+      passive: true,
+    });
+    window.addEventListener("resize", updateFooterVisibility);
 
     return () => {
       cancelled = true;
+      window.clearTimeout(footerCheck);
       window.removeEventListener(
         "beforeinstallprompt",
         handleBeforeInstallPrompt,
       );
       window.removeEventListener("appinstalled", handleInstalled);
-      observer?.disconnect();
+      window.removeEventListener("scroll", updateFooterVisibility);
+      window.removeEventListener("resize", updateFooterVisibility);
     };
   }, []);
 
