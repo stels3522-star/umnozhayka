@@ -2,6 +2,7 @@ import { hasAdminAccess } from "@/lib/admin-access";
 import { prisma } from "@/lib/prisma";
 import {
   DEMO_PARENT_EMAIL,
+  normalizeSubscriptionPlan,
   type SubscriptionInfo,
 } from "@/lib/subscription";
 import { isUuid } from "@/lib/utils";
@@ -11,6 +12,7 @@ export interface ParentSubscriptionRecord {
   email: string;
   subscriptionStatus: string;
   subscriptionExpiresAt: Date | null;
+  subscriptionPlan?: string | null;
   promoCodeUsed: string | null;
 }
 
@@ -19,6 +21,7 @@ const PARENT_SELECT = {
   email: true,
   subscriptionStatus: true,
   subscriptionExpiresAt: true,
+  subscriptionPlan: true,
   promoCodeUsed: true,
 } as const;
 
@@ -30,6 +33,7 @@ export function toSubscriptionInfo(
     parentId: parent.id,
     status: parent.subscriptionStatus,
     expiresAt: parent.subscriptionExpiresAt?.toISOString() ?? null,
+    plan: normalizeSubscriptionPlan(parent.subscriptionPlan),
     fullAccess: hasAdminAccess(parent),
   };
 }

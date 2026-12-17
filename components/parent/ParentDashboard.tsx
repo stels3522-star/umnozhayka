@@ -9,8 +9,14 @@ import {
   toChildProfile,
   type ChildSummary,
 } from "@/lib/children";
-import { YEARLY_PLAN } from "@/lib/plans";
+import { MONTHLY_PLAN, YEARLY_PLAN } from "@/lib/plans";
 import { useProgressStore } from "@/lib/store";
+import {
+  getSubscriptionPlanLabel,
+  getSubscriptionPlanName,
+  isSubscriptionActive,
+  type SubscriptionInfo,
+} from "@/lib/subscription";
 import {
   MULTIPLIERS,
   cn,
@@ -163,10 +169,12 @@ function ChildProgressCard({ child }: { child: ChildProfile }) {
 
 interface ParentDashboardProps {
   initialChildren: ChildSummary[];
+  subscription: SubscriptionInfo | null;
 }
 
 export function ParentDashboard({
   initialChildren,
+  subscription,
 }: ParentDashboardProps) {
   const progressByChild = useProgressStore((state) => state.children);
   const childrenProgress = Object.fromEntries(
@@ -176,6 +184,10 @@ export function ParentDashboard({
     ]),
   );
   const overall = getOverallStats(childrenProgress);
+  const subscriptionActive = isSubscriptionActive(subscription);
+  const currentPlan = subscription?.plan ?? "yearly";
+  const currentPlanDetails =
+    currentPlan === "monthly" ? MONTHLY_PLAN : YEARLY_PLAN;
 
   return (
     <div>
@@ -219,8 +231,16 @@ export function ParentDashboard({
         />
         <StatTile
           label="Тариф"
-          value={YEARLY_PLAN.name}
-          hint={`${YEARLY_PLAN.price} · ${YEARLY_PLAN.period}`}
+          value={
+            subscriptionActive
+              ? getSubscriptionPlanLabel(currentPlan)
+              : "Бесплатный"
+          }
+          hint={
+            subscriptionActive
+              ? getSubscriptionPlanName(currentPlan)
+              : "×2–×3 бесплатно"
+          }
           tone="surface"
         />
       </div>
@@ -235,17 +255,21 @@ export function ParentDashboard({
               Подписка
             </p>
             <p className="mt-1 font-heading text-xl font-bold text-ink">
-              {YEARLY_PLAN.name} · {YEARLY_PLAN.price}
+              {subscriptionActive
+                ? `${getSubscriptionPlanName(currentPlan)} · ${currentPlanDetails.price}`
+                : "Выберите удобный тариф"}
             </p>
             <p className="mt-1 text-sm text-ink-muted">
-              {YEARLY_PLAN.description}
+              {subscriptionActive
+                ? "Продлить или сменить тариф можно в настройках."
+                : `${MONTHLY_PLAN.price} в месяц или ${YEARLY_PLAN.price} в год на всю семью.`}
             </p>
           </div>
           <Link
             href="/parent/settings#plans"
             className={buttonVariants({ size: "sm" })}
           >
-            Оформить за 990 ₽
+            {subscriptionActive ? "Продлить" : "Выбрать тариф"}
           </Link>
         </div>
       </Card>

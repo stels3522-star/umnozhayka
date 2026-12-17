@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import {
   isValidEmail,
   PAYMENT_CURRENCY,
-  PLAN_PRICE,
+  resolvePaidPlan,
 } from "@/lib/payment";
 import {
   activatePaidSubscription,
@@ -169,20 +169,36 @@ export async function POST(request: Request) {
 
   const amountValue = Number(verified.amount?.value);
 
-  if (
-    amountValue !== PLAN_PRICE ||
-    verified.amount?.currency !== PAYMENT_CURRENCY
-  ) {
+  if (verified.amount?.currency !== PAYMENT_CURRENCY) {
     console.error(
-      "[yookassa] Вебхук: неожиданная сумма платежа",
+      "[yookassa] Вебхук: неожиданная валюта платежа",
       paymentId,
       verified.amount,
     );
     return NextResponse.json({ ok: true, ignored: true });
   }
 
+  const plan = resolvePaidPlan({
+    metadataPlan: metadata.subscription_type,
+    amountValue,
+  });
+
+  if (!plan) {
+    console.error(
+      "[yookassa] Вебхук: неожиданная сумма или тариф платежа",
+      paymentId,
+      verified.amount,
+      metadata.subscription_type,
+    );
+    return NextResponse.json({ ok: true, ignored: true });
+  }
+
   try {
-    const result = await activatePaidSubscription({ email, paymentId });
+    const result = await activatePaidSubscription({
+      email,
+      paymentId,
+      plan,
+    });
 
     if (!result.parentId) {
       console.error(

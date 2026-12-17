@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Оплата прошла успешно — Умножай-ка",
-  description: "Годовая подписка «Умножай-ка» активирована.",
+  description: "Подписка «Умножай-ка» активирована.",
   path: "/payment-success",
   noindex: true,
 });
@@ -72,7 +72,7 @@ export default async function PaymentSuccessPage() {
         <p className="mt-3 text-ink-muted">
           {pending
             ? "ЮKassa ещё подтверждает платёж. Обычно это занимает несколько секунд. Обновите страницу — подписка активируется автоматически."
-            : "Подписка активирована на 1 год. Все острова ×2–×9 теперь открыты."}
+            : "Подписка активирована. Все острова ×2–×9 теперь открыты."}
         </p>
 
         {confirmed ? (

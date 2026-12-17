@@ -3,10 +3,14 @@ import YooKassa from "yookassa";
 import {
   isValidEmail,
   PAYMENT_CURRENCY,
-  PLAN_PRICE,
+  resolvePaidPlan,
 } from "@/lib/payment";
 import { prisma } from "@/lib/prisma";
-import { SUBSCRIPTION_DAYS } from "@/lib/subscription";
+import {
+  DEFAULT_SUBSCRIPTION_PLAN,
+  getSubscriptionDays,
+  type SubscriptionPlan,
+} from "@/lib/subscription";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -59,7 +63,7 @@ function isUniqueConstraintError(error: unknown): boolean {
 }
 
 /**
- * Активирует годовую подписку родителя по подтверждённому платежу.
+ * Активирует подписку родителя по подтверждённому платежу.
  *
  * Идемпотентность: id платежа сохраняется в parents.subscription_payment_id.
  * Повторный вебхук с тем же id не продлевает подписку ещё раз.
@@ -67,9 +71,11 @@ function isUniqueConstraintError(error: unknown): boolean {
 export async function activatePaidSubscription({
   email,
   paymentId,
+  plan = DEFAULT_SUBSCRIPTION_PLAN,
 }: {
   email: string;
   paymentId: string;
+  plan?: SubscriptionPlan;
 }): Promise<ActivateSubscriptionResult> {
   const parent = await prisma.parent.findUnique({
     where: { email },
@@ -85,7 +91,7 @@ export async function activatePaidSubscription({
   }
 
   const subscriptionExpiresAt = new Date(
-    Date.now() + SUBSCRIPTION_DAYS * DAY_MS,
+    Date.now() + getSubscriptionDays(plan) * DAY_MS,
   );
 
   try {
@@ -94,6 +100,7 @@ export async function activatePaidSubscription({
       data: {
         subscriptionStatus: "active",
         subscriptionExpiresAt,
+        subscriptionPlan: plan,
         subscriptionPaymentId: paymentId,
       },
     });
@@ -158,19 +165,35 @@ export async function verifyPaymentAndActivate(
 
   const amountValue = Number(verified.amount?.value);
 
-  if (
-    amountValue !== PLAN_PRICE ||
-    verified.amount?.currency !== PAYMENT_CURRENCY
-  ) {
+  if (verified.amount?.currency !== PAYMENT_CURRENCY) {
     console.error(
-      "[yookassa] Неожиданная сумма платежа",
+      "[yookassa] Неожиданная валюта платежа",
       paymentId,
       verified.amount,
     );
     return { state: "ignored", reason: "invalid_amount" };
   }
 
-  const result = await activatePaidSubscription({ email, paymentId });
+  const plan = resolvePaidPlan({
+    metadataPlan: metadata.subscription_type,
+    amountValue,
+  });
+
+  if (!plan) {
+    console.error(
+      "[yookassa] Неожиданная сумма или тариф платежа",
+      paymentId,
+      verified.amount,
+      metadata.subscription_type,
+    );
+    return { state: "ignored", reason: "invalid_amount" };
+  }
+
+  const result = await activatePaidSubscription({
+    email,
+    paymentId,
+    plan,
+  });
 
   if (!result.parentId) {
     return { state: "ignored", reason: "parent_not_found" };

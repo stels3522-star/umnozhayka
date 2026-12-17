@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 
 import { getParentIdFromCookies } from "@/lib/parent-auth";
 import {
+  getPaymentDescription,
+  getPaymentPrice,
   getSiteUrl,
   isValidEmail,
   PAYMENT_COOKIE_MAX_AGE,
   PAYMENT_COOKIE_NAME,
   PAYMENT_CURRENCY,
-  PLAN_PRICE,
+  resolveRequestedPlan,
 } from "@/lib/payment";
 import { getYooKassa } from "@/lib/payment-server";
 import { prisma } from "@/lib/prisma";
@@ -15,14 +17,19 @@ import { isUuid } from "@/lib/utils";
 
 export const runtime = "nodejs";
 
+interface CreatePaymentBody {
+  amount?: unknown;
+}
+
 /**
- * Создаёт платёж ЮKassa на годовую подписку.
+ * Создаёт платёж ЮKassa на месячный или годовой тариф.
  *
- * Email и сумма берутся только на сервере: из cookie входа и
- * серверной константы PLAN_PRICE. Клиент не может подменить цену
- * или оплатить чужой аккаунт.
+ * Клиент присылает только amount в копейках: 14900 — месяц,
+ * 99000 или пустое тело — год. Email и итоговая сумма берутся
+ * на сервере, поэтому подменить цену или оплатить чужой аккаунт
+ * нельзя.
  */
-export async function POST() {
+export async function POST(request: Request) {
   const parentId = await getParentIdFromCookies();
 
   if (!parentId || !isUuid(parentId)) {
@@ -32,6 +39,39 @@ export async function POST() {
           "Войдите в родительский кабинет по email, чтобы оформить подписку.",
       },
       { status: 401 },
+    );
+  }
+
+  let body: CreatePaymentBody = {};
+
+  try {
+    const rawBody = await request.text();
+
+    if (rawBody.trim()) {
+      const parsed: unknown = JSON.parse(rawBody);
+
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return NextResponse.json(
+          { error: "Некорректный запрос." },
+          { status: 400 },
+        );
+      }
+
+      body = parsed as CreatePaymentBody;
+    }
+  } catch {
+    return NextResponse.json(
+      { error: "Некорректный запрос." },
+      { status: 400 },
+    );
+  }
+
+  const plan = resolveRequestedPlan(body.amount);
+
+  if (!plan) {
+    return NextResponse.json(
+      { error: "Неизвестный тариф. Выберите месяц или год." },
+      { status: 400 },
     );
   }
 
@@ -76,7 +116,8 @@ export async function POST() {
     );
   }
 
-  const amountValue = PLAN_PRICE.toFixed(2);
+  const amountValue = getPaymentPrice(plan).toFixed(2);
+  const description = getPaymentDescription(plan);
   const siteUrl = getSiteUrl();
 
   try {
@@ -87,13 +128,13 @@ export async function POST() {
         type: "redirect",
         return_url: `${siteUrl}/payment-success`,
       },
-      description: "Годовая подписка «Умножай-ка» на всю семью",
+      description,
       // Чек по 54-ФЗ. Сумма позиции совпадает с суммой платежа.
       receipt: {
         customer: { email },
         items: [
           {
-            description: "Подписка «Умножай-ка» на 1 год",
+            description,
             quantity: 1,
             amount: { value: amountValue, currency: PAYMENT_CURRENCY },
             vat_code: 1,
@@ -106,6 +147,7 @@ export async function POST() {
         email,
         parent_id: parent.id,
         product: "umnozhayka",
+        subscription_type: plan,
       },
     });
 
@@ -122,6 +164,7 @@ export async function POST() {
     const response = NextResponse.json({
       confirmation_url: confirmationUrl,
       payment_id: payment.id,
+      subscription_type: plan,
     });
 
     // Страница успеха сможет перепроверить этот платёж, даже если

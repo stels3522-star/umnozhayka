@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Brand } from "@/components/Brand";
 import { gameButtonVariants } from "@/components/game-button-styles";
 import { HeroVisual } from "@/components/landing/HeroVisual";
+import { PlanCards } from "@/components/pricing/PlanCards";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import {
@@ -60,7 +61,7 @@ const FAQ_ITEMS = [
   },
   {
     question: "Сколько стоит подписка?",
-    answer: "990 рублей в год на всю семью",
+    answer: "149 рублей в месяц или 990 рублей в год на всю семью",
   },
   {
     question: "Есть ли бесплатные острова?",
@@ -81,7 +82,7 @@ const productJsonLd = {
   "@type": "Product",
   name: "Умножай-ка — подписка на таблицу умножения",
   description:
-    "Годовая подписка на интерактивный тренажёр таблицы умножения для детей",
+    "Подписка на интерактивный тренажёр таблицы умножения для детей",
   image: `${SITE_URL}/og-image.png`,
   brand: {
     "@type": "Brand",
@@ -312,8 +313,9 @@ export default function HomePage() {
                 </h2>
                 <p className="mt-2 max-w-xl text-ink-muted">
                   Начни с ×2 и ×3 бесплатно, открой остальные за
-                  990 ₽/год. Каждый остров — отдельный множитель:
-                  сначала урок, потом битва и звёзды за старание.
+                  149 ₽/мес или 990 ₽/год. Каждый остров — отдельный
+                  множитель: сначала урок, потом битва и звёзды за
+                  старание.
                 </p>
               </div>
               <Link
@@ -344,28 +346,7 @@ export default function HomePage() {
               ))}
             </div>
 
-            <div className="mt-6 flex flex-col gap-4 rounded-control border border-secondary/50 bg-secondary-soft/40 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="font-heading text-2xl font-extrabold text-ink">
-                  990 ₽ / год на всю семью
-                </p>
-                <p className="mt-1 text-sm font-semibold text-ink-muted">
-                  Подписка открывает острова ×4–×9, родительскую
-                  аналитику и офлайн-режим. Острова ×2 и ×3 остаются
-                  бесплатными навсегда.
-                </p>
-              </div>
-              <Link
-                href="/parent/settings#plans"
-                className={buttonVariants({
-                  variant: "secondary",
-                  size: "sm",
-                  className: "shrink-0",
-                })}
-              >
-                Подробнее о подписке
-              </Link>
-            </div>
+            <PlanCards className="mt-6" />
           </div>
         </section>
 

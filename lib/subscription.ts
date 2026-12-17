@@ -1,6 +1,49 @@
-/** Параметры единственной подписки «Умножай-ки». */
-export const SUBSCRIPTION_PRICE = 990;
-export const SUBSCRIPTION_DAYS = 365;
+/** Тарифы подписки «Умножай-ки». */
+export type SubscriptionPlan = "monthly" | "yearly";
+
+export const MONTHLY_SUBSCRIPTION_PRICE = 149;
+export const YEARLY_SUBSCRIPTION_PRICE = 990;
+export const MONTHLY_SUBSCRIPTION_DAYS = 30;
+export const YEARLY_SUBSCRIPTION_DAYS = 365;
+
+export const DEFAULT_SUBSCRIPTION_PLAN: SubscriptionPlan = "yearly";
+
+/** Совместимость с прежним кодом: годовой тариф — основной. */
+export const SUBSCRIPTION_PRICE = YEARLY_SUBSCRIPTION_PRICE;
+export const SUBSCRIPTION_DAYS = YEARLY_SUBSCRIPTION_DAYS;
+
+export function isSubscriptionPlan(
+  value: unknown,
+): value is SubscriptionPlan {
+  return value === "monthly" || value === "yearly";
+}
+
+/** Неизвестное значение считаем годовым тарифом для старых записей. */
+export function normalizeSubscriptionPlan(
+  value: unknown,
+): SubscriptionPlan {
+  return value === "monthly" ? "monthly" : "yearly";
+}
+
+export function getSubscriptionDays(plan: SubscriptionPlan): number {
+  return plan === "monthly"
+    ? MONTHLY_SUBSCRIPTION_DAYS
+    : YEARLY_SUBSCRIPTION_DAYS;
+}
+
+export function getSubscriptionPrice(plan: SubscriptionPlan): number {
+  return plan === "monthly"
+    ? MONTHLY_SUBSCRIPTION_PRICE
+    : YEARLY_SUBSCRIPTION_PRICE;
+}
+
+export function getSubscriptionPlanLabel(plan: SubscriptionPlan): string {
+  return plan === "monthly" ? "Месяц" : "Год";
+}
+
+export function getSubscriptionPlanName(plan: SubscriptionPlan): string {
+  return plan === "monthly" ? "Месячная подписка" : "Годовая подписка";
+}
 
 /**
  * Резервный родитель для страницы настроек и заглушки активации
@@ -13,6 +56,8 @@ export interface SubscriptionInfo {
   parentId: string;
   status: string | null;
   expiresAt: string | null;
+  /** Тип оплаченного тарифа; старые записи считаются годовыми. */
+  plan?: SubscriptionPlan;
   /** Серверный флаг: полный доступ владельца или по промокоду. */
   fullAccess?: boolean;
 }

@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { GameButton } from "@/components/GameButton";
+import { PlanCards } from "@/components/pricing/PlanCards";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import type { ChildSummary } from "@/lib/children";
-import { YEARLY_PLAN } from "@/lib/plans";
+import { MAX_CHILDREN } from "@/lib/family";
 import { setSoundEnabled as setAudioEnabled } from "@/lib/sounds";
 import { useProgressStore, useSettingsStore } from "@/lib/store";
 import {
-  hasFullAccess,
+  getSubscriptionPlanLabel,
+  getSubscriptionPlanName,
   isSubscriptionActive,
   type SubscriptionInfo,
 } from "@/lib/subscription";
@@ -109,9 +110,6 @@ export function ParentSettingsForm({
   );
   const [pinMessage, setPinMessage] = useState("");
   const [pinError, setPinError] = useState("");
-  const [paymentLoading, setPaymentLoading] = useState(false);
-  const [paymentNotice, setPaymentNotice] = useState("");
-  const [paymentError, setPaymentError] = useState("");
 
   function handleReset(childId: string, childName: string) {
     resetChildProgress(childId);
@@ -174,52 +172,7 @@ export function ParentSettingsForm({
     setAudioEnabled(enabled);
   }
 
-  async function handlePayment() {
-    setPaymentLoading(true);
-    setPaymentError("");
-    setPaymentNotice("");
-
-    try {
-      const response = await fetch("/api/create-payment", {
-        method: "POST",
-      });
-
-      const data: unknown = await response.json().catch(() => null);
-
-      const errorMessage =
-        data &&
-        typeof data === "object" &&
-        "error" in data &&
-        typeof data.error === "string"
-          ? data.error
-          : null;
-
-      const confirmationUrl =
-        data &&
-        typeof data === "object" &&
-        "confirmation_url" in data &&
-        typeof data.confirmation_url === "string"
-          ? data.confirmation_url
-          : null;
-
-      if (!response.ok || !confirmationUrl) {
-        throw new Error(
-          errorMessage ??
-            `Не удалось перейти к оплате (код ${response.status}).`,
-        );
-      }
-
-      setPaymentNotice("Переходим на безопасную страницу оплаты ЮKassa…");
-      window.location.assign(confirmationUrl);
-    } catch (error) {
-      setPaymentError(
-        error instanceof Error
-          ? error.message
-          : "Не удалось перейти к оплате. Попробуйте ещё раз.",
-      );
-      setPaymentLoading(false);
-    }
-  }
+  const currentPlan = subscription?.plan ?? "yearly";
 
   return (
     <div>
@@ -298,8 +251,8 @@ export function ParentSettingsForm({
             Подписка
           </h2>
           <p className="mt-1 text-sm text-ink-muted">
-            Одна годовая подписка на всю семью. Острова ×2 и ×3 —
-            бесплатно навсегда.
+            Одна подписка на всю семью до {MAX_CHILDREN} детей. Острова ×2
+            и ×3 — бесплатно навсегда.
           </p>
         </div>
 
@@ -308,17 +261,31 @@ export function ParentSettingsForm({
             role="status"
             className="mt-5 rounded-card border border-success/30 bg-success-soft p-4 sm:p-5"
           >
-            <p className="font-heading text-xl font-extrabold text-success-text sm:text-2xl">
-              <span aria-hidden="true">✅</span> Подписка активна до{" "}
-              <span className="whitespace-nowrap">
-                {SHORT_DATE_FORMATTER.format(
-                  new Date(subscription.expiresAt),
-                )}
-              </span>
-            </p>
-            <p className="mt-1 text-sm font-semibold text-success-text">
-              Годовая подписка на всю семью
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="font-heading text-xl font-extrabold text-success-text sm:text-2xl">
+                  <span aria-hidden="true">✅</span> Подписка активна до{" "}
+                  <span className="whitespace-nowrap">
+                    {SHORT_DATE_FORMATTER.format(
+                      new Date(subscription.expiresAt),
+                    )}
+                  </span>
+                </p>
+                <p className="mt-1 text-sm font-semibold text-success-text">
+                  Тариф: {getSubscriptionPlanLabel(currentPlan)} ·{" "}
+                  {getSubscriptionPlanName(currentPlan)}
+                </p>
+              </div>
+              <a
+                href="#plan-options"
+                className={buttonVariants({
+                  variant: "secondary",
+                  size: "sm",
+                })}
+              >
+                Продлить
+              </a>
+            </div>
           </div>
         ) : (
           <div
@@ -329,99 +296,32 @@ export function ParentSettingsForm({
               <span aria-hidden="true">⚠️</span> Подписка не активна
             </p>
             <p className="mt-1 text-sm text-ink-muted">
-              Оформите годовую подписку, чтобы открыть острова ×4–×9.
+              Оформите подписку, чтобы открыть острова ×4–×9.
             </p>
           </div>
         )}
 
-        <Card
-          padding="lg"
-          className="mt-5 overflow-hidden border-primary/25 bg-gradient-to-br from-primary-soft/70 via-surface to-secondary-soft/60"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div>
-              <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-primary-active">
-                {YEARLY_PLAN.name}
-              </p>
-              <p className="mt-2">
-                <span className="font-heading text-4xl font-extrabold text-ink">
-                  {YEARLY_PLAN.price}
-                </span>{" "}
-                <span className="text-lg font-semibold text-ink-muted">
-                  / {YEARLY_PLAN.period}
-                </span>
-              </p>
-              <p className="mt-1 text-sm font-semibold text-ink-muted">
-                {YEARLY_PLAN.monthlyPrice}
-              </p>
-            </div>
+        <div id="plan-options" className="mt-5 scroll-mt-24">
+          <PlanCards />
+        </div>
 
-            <span className="rounded-pill bg-secondary px-4 py-2 text-sm font-extrabold text-ink shadow-soft">
-              Выгодно на год
-            </span>
-          </div>
-
-          <p className="mt-4 max-w-2xl text-sm text-ink-muted">
-            {YEARLY_PLAN.description}
-          </p>
-
-          <ul className="mt-6 grid gap-3 text-sm text-ink sm:grid-cols-2">
-            {YEARLY_PLAN.features.map((feature) => (
-              <li key={feature} className="flex items-start gap-2">
-                <span
-                  aria-hidden="true"
-                  className="mt-0.5 font-extrabold text-success-text"
-                >
-                  ✓
-                </span>
-                {feature}
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-7 flex flex-wrap items-center gap-4">
-            <GameButton
-              size="lg"
-              loading={paymentLoading}
-              onClick={handlePayment}
-            >
-              {hasFullAccess(subscription)
-                ? "Продлить за 990 ₽"
-                : "Оформить за 990 ₽"}
-            </GameButton>
-            <p className="text-sm font-semibold text-ink-muted">
-              Оплата через ЮKassa. Чек придёт на email аккаунта.
-            </p>
-          </div>
-
-          <p
-            aria-live="polite"
-            className={cn(
-              "mt-3 min-h-5 text-sm font-semibold",
-              paymentError ? "text-error-text" : "text-success-text",
-            )}
+        <p className="mt-3 text-xs text-ink-muted">
+          Нажимая кнопку, вы принимаете условия{" "}
+          <Link
+            href="/offer"
+            className="font-semibold underline underline-offset-2"
           >
-            {paymentError || paymentNotice}
-          </p>
-
-          <p className="mt-3 text-xs text-ink-muted">
-            Нажимая кнопку, вы принимаете условия{" "}
-            <Link
-              href="/offer"
-              className="font-semibold underline underline-offset-2"
-            >
-              оферты
-            </Link>{" "}
-            и{" "}
-            <Link
-              href="/privacy"
-              className="font-semibold underline underline-offset-2"
-            >
-              политики конфиденциальности
-            </Link>
-            .
-          </p>
-        </Card>
+            оферты
+          </Link>{" "}
+          и{" "}
+          <Link
+            href="/privacy"
+            className="font-semibold underline underline-offset-2"
+          >
+            политики конфиденциальности
+          </Link>
+          .
+        </p>
       </section>
 
       <Card padding="lg" className="mt-8">

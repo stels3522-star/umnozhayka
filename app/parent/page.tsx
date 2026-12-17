@@ -5,6 +5,11 @@ import { serializeChild, type ChildSummary } from "@/lib/children";
 import { getParentIdFromCookies } from "@/lib/parent-auth";
 import { prisma } from "@/lib/prisma";
 import { createPageMetadata } from "@/lib/seo";
+import type { SubscriptionInfo } from "@/lib/subscription";
+import {
+  findSubscriptionParent,
+  toSubscriptionInfo,
+} from "@/lib/subscription-server";
 import { isUuid } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +42,7 @@ export default async function ParentPage() {
   const parentId = await getParentIdFromCookies();
 
   let children: ChildSummary[] = [];
+  let subscription: SubscriptionInfo | null = null;
 
   if (parentId && isUuid(parentId)) {
     try {
@@ -50,7 +56,22 @@ export default async function ParentPage() {
     } catch (error) {
       console.error("Error loading parent children:", error);
     }
+
+    try {
+      const parent = await findSubscriptionParent(parentId);
+
+      if (parent) {
+        subscription = toSubscriptionInfo(parent);
+      }
+    } catch (error) {
+      console.error("Error loading parent subscription:", error);
+    }
   }
 
-  return <ParentDashboard initialChildren={children} />;
+  return (
+    <ParentDashboard
+      initialChildren={children}
+      subscription={subscription}
+    />
+  );
 }

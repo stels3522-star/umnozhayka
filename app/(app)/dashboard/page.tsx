@@ -7,6 +7,7 @@ import { DashboardProfiles } from "@/components/DashboardProfiles";
 import { Card } from "@/components/ui/Card";
 import { buttonVariants } from "@/components/ui/button-styles";
 import { serializeChild } from "@/lib/children";
+import { MAX_CHILDREN } from "@/lib/family";
 import { getParentIdFromCookies } from "@/lib/parent-auth";
 import { prisma } from "@/lib/prisma";
 import { createPageMetadata } from "@/lib/seo";
@@ -98,7 +99,7 @@ export default async function DashboardPage() {
           <div>
             <h2 className="text-h3">Нужен новый профиль?</h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Добавьте до пяти профилей детей — у каждого будет
+              Добавьте до {MAX_CHILDREN} профилей детей — у каждого будет
               свой прогресс.
             </p>
           </div>

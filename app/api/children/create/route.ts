@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getParentIdFromCookies } from "@/lib/parent-auth";
+import { MAX_CHILDREN } from "@/lib/family";
 import {
   generatePin,
   isUniqueConstraintError,
@@ -8,8 +9,6 @@ import {
 } from "@/lib/pin";
 import { prisma } from "@/lib/prisma";
 import { isUuid } from "@/lib/utils";
-
-const MAX_CHILDREN = 5;
 
 interface CreateChildBody {
   name?: unknown;
@@ -113,7 +112,7 @@ export async function POST(request: Request) {
 
     if (parent._count.children >= MAX_CHILDREN) {
       return NextResponse.json(
-        { error: "Достигнут лимит 5 профилей" },
+        { error: `Достигнут лимит ${MAX_CHILDREN} профилей` },
         { status: 409 },
       );
     }
