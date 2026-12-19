@@ -60,6 +60,7 @@ model Progress {
   multiplier      Int
   status          String    @default("learning")
   masteredResults Int[]     @default([]) @map("mastered_results")
+  trainedResults  Int[]     @default([]) @map("trained_results")
   mistakesCount   Int?      @default(0) @map("mistakes_count")
   lastPracticedAt DateTime? @map("last_practiced_at") @db.Timestamptz(6)
   completedAt     DateTime? @map("completed_at") @db.Timestamptz(6)

@@ -109,11 +109,16 @@ export async function GET(_request: Request, { params }: RouteContext) {
       }),
     ])
 
-    const mastered = progress?.masteredResults ?? []
-    const masteredSet = new Set(mastered)
-    const notMastered = allResults.filter(
-      (result) => !masteredSet.has(result),
+    // Тренировка ориентируется только на результаты, решённые в самой
+    // тренировке: masteredResults заполняется ещё на этапе изучения.
+    const trained = progress?.trainedResults ?? []
+    const trainedSet = new Set(trained)
+    const notTrained = allResults.filter(
+      (result) => !trainedSet.has(result),
     )
+    const totalMastered = allResults.filter((result) =>
+      trainedSet.has(result),
+    ).length
     const mistakeMap = new Map(
       mistakes.map((mistake) => [
         mistake.exampleResult,
@@ -124,12 +129,12 @@ export async function GET(_request: Request, { params }: RouteContext) {
     // Сначала проблемные примеры (чем больше ошибок, тем раньше),
     // внутри групп — случайный порядок.
     const withMistakes = shuffle(
-      notMastered.filter((result) => mistakeMap.has(result)),
+      notTrained.filter((result) => mistakeMap.has(result)),
     ).sort(
       (a, b) => (mistakeMap.get(b) ?? 0) - (mistakeMap.get(a) ?? 0),
     )
     const fresh = shuffle(
-      notMastered.filter((result) => !mistakeMap.has(result)),
+      notTrained.filter((result) => !mistakeMap.has(result)),
     )
     const practiceOrder = [...withMistakes, ...fresh]
 
@@ -138,9 +143,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
       return NextResponse.json({
         readyForBoss: true,
         examples: [],
-        totalMastered: mastered.filter((result) =>
-          allResults.includes(result),
-        ).length,
+        totalMastered,
         totalNeeded: TOTAL_EXAMPLES,
       })
     }
@@ -148,7 +151,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
     return NextResponse.json({
       readyForBoss: false,
       examples: createExamples(multiplier, practiceOrder, mistakeMap),
-      totalMastered: allResults.length - practiceOrder.length,
+      totalMastered,
       totalNeeded: TOTAL_EXAMPLES,
     })
   } catch (error) {

@@ -117,27 +117,23 @@ export async function POST(request: Request) {
             multiplier,
             status: 'practicing',
             masteredResults: [exampleResult],
-            lastPracticedAt: new Date(),
-          },
-        })
-      } else if (!progress.masteredResults.includes(exampleResult)) {
-        progress = await prisma.progress.update({
-          where: { id: progress.id },
-          data: {
-            masteredResults: {
-              push: exampleResult,
-            },
-            status:
-              progress.status === 'completed'
-                ? 'completed'
-                : 'practicing',
+            trainedResults: [exampleResult],
             lastPracticedAt: new Date(),
           },
         })
       } else {
+        const shouldMaster = !progress.masteredResults.includes(exampleResult)
+        const shouldTrain = !progress.trainedResults.includes(exampleResult)
+
         progress = await prisma.progress.update({
           where: { id: progress.id },
           data: {
+            ...(shouldMaster
+              ? { masteredResults: { push: exampleResult } }
+              : {}),
+            ...(shouldTrain
+              ? { trainedResults: { push: exampleResult } }
+              : {}),
             status:
               progress.status === 'completed'
                 ? 'completed'
@@ -148,7 +144,7 @@ export async function POST(request: Request) {
       }
 
       if (
-        progress.masteredResults.length >= TOTAL_EXAMPLES &&
+        progress.trainedResults.length >= TOTAL_EXAMPLES &&
         progress.status !== 'completed'
       ) {
         progress = await prisma.progress.update({
@@ -169,6 +165,7 @@ export async function POST(request: Request) {
         success: true,
         mastered: true,
         masteredResults: progress.masteredResults,
+        trainedResults: progress.trainedResults,
         isCompleted: progress.status === 'completed',
       })
     }
